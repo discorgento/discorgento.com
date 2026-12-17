@@ -34,6 +34,8 @@ const WEBHOOK_ATTEMPTS = 3;
 // turned into a page; six hours is long enough that only a feed that is really
 // down reaches the channel.
 const ALERT_AFTER_FAILURES = 36;
+// Minimum gap between two passes started through POST /run.
+const RUN_COOLDOWN_MS = 30_000;
 
 export class AnnouncerState extends DurableObject {
   /** @returns {Promise<{announced: string, announcedAt: string} | null>} */
@@ -56,6 +58,21 @@ export class AnnouncerState extends DurableObject {
   /** @param {{failures: number, alertedAt: string | null}} health */
   async setHealth(health) {
     await this.ctx.storage.put('health', health);
+  }
+
+  /**
+   * What the last pass did and who started it. Without this a cron tick that
+   * never got through is invisible: the status endpoint reads the feed from
+   * its own request, which Substack may treat differently from the tick's.
+   * @returns {Promise<Tick | null>}
+   */
+  async tick() {
+    return (await this.ctx.storage.get('tick')) ?? null;
+  }
+
+  /** @param {Tick} tick */
+  async setTick(tick) {
+    await this.ctx.storage.put('tick', tick);
   }
 }
 
@@ -153,25 +170,29 @@ async function announce(env) {
   if (!feed.ok) {
     if (feed.reason === 'rate-limited') {
       console.warn('[announcer] feed throttled, next tick retries');
-      return;
+      return { result: 'rate-limited', source: null, announced: [] };
     }
     // Unreachable: count it, maybe alert, and let the next tick retry.
     await reportFeedFailure(env, state);
-    return;
+    return { result: 'unavailable', source: null, announced: [] };
   }
 
   // Reachable but carrying nothing announceable: the same treatment as a miss.
   if (!feed.posts.length) {
     await reportFeedFailure(env, state);
-    return;
+    return { result: 'empty', source: feed.source, announced: [] };
   }
 
   // The feed answered: clear the outage, so a later one can alert again.
   await state.setHealth({ failures: 0, alertedAt: null });
 
   const fresh = selectNewPosts(feed.posts, await state.read());
-  if (!fresh.length) return;
+  if (!fresh.length) {
+    return { result: 'nothing-new', source: feed.source, announced: [] };
+  }
 
+  /** @type {string[]} */
+  const announced = [];
   for (const post of fresh) {
     if (!(await postToDiscord(env.DISCORD_WEBHOOK_URL, discordMessage(post)))) {
       throw new Error(`giving up on ${post.url}`);
@@ -182,7 +203,38 @@ async function announce(env) {
       announced: post.url,
       announcedAt: new Date().toISOString(),
     });
+    announced.push(post.url);
     console.log(`[announcer] announced: ${post.title}`);
+  }
+  return { result: 'announced', source: feed.source, announced };
+}
+
+/**
+ * One announcing pass plus its record: what happened is stored, so the status
+ * endpoint can tell a tick that was throttled from one that never ran. A
+ * failure is recorded too and then rethrown, so the invocation still shows up
+ * as failed in the logs.
+ * @param {Env} env
+ * @param {'cron' | 'manual'} trigger
+ * @returns {Promise<Outcome & {trigger: string, at: string}>}
+ */
+async function runPass(env, trigger) {
+  const state = env.STATE.get(env.STATE.idFromName(STATE_NAME));
+  const at = new Date().toISOString();
+  try {
+    const outcome = await announce(env);
+    await state.setTick({ at, trigger, ...outcome });
+    return { trigger, at, ...outcome };
+  } catch (error) {
+    await state.setTick({
+      at,
+      trigger,
+      result: 'error',
+      source: null,
+      announced: [],
+      error: error instanceof Error ? error.message : String(error),
+    });
+    throw error;
   }
 }
 
@@ -194,7 +246,7 @@ export default {
    * @param {Env} env
    */
   async scheduled(_controller, env) {
-    await announce(env);
+    await runPass(env, 'cron');
   },
 
   /**
@@ -207,27 +259,73 @@ export default {
    * @param {Request} _request
    * @param {Env} env
    */
-  async fetch(_request, env) {
+  async fetch(request, env) {
     const state = env.STATE.get(env.STATE.idFromName(STATE_NAME));
-    const [announced, health, feed] = await Promise.all([
+
+    // One announcing pass on demand: the same code the cron runs, so a fix can
+    // be tested in seconds instead of waiting for the next tick. Idempotent
+    // (the state decides what is new) and rate-limited to one pass per
+    // RUN_COOLDOWN_MS so it cannot be used to hammer the feed.
+    if (request.method === 'POST' && new URL(request.url).pathname === '/run') {
+      const last = await state.tick();
+      if (last && Date.now() - Date.parse(last.at) < RUN_COOLDOWN_MS) {
+        return Response.json(
+          { result: 'cooldown', lastTick: last },
+          { status: 429 },
+        );
+      }
+      try {
+        return Response.json(await runPass(env, 'manual'));
+      } catch (error) {
+        return Response.json(
+          {
+            result: 'error',
+            error: error instanceof Error ? error.message : String(error),
+          },
+          { status: 500 },
+        );
+      }
+    }
+
+    const [announced, health, feed, lastTick] = await Promise.all([
       state.read(),
       state.health(),
       // A snapshot: one attempt, so the backoff a real tick needs cannot turn
       // this endpoint into a 60-second call.
       readFeed({ attempts: 1 }),
+      state.tick(),
     ]);
     return Response.json({
       lastAnnounced: announced?.announced ?? null,
       lastAnnouncedAt: announced?.announcedAt ?? null,
       feedStatus: feed.ok ? 'ok' : feed.reason,
+      feedSource: feed.ok ? feed.source : null,
       feedPosts: feed.ok ? feed.posts.length : null,
       newest: feed.ok ? (feed.posts[0]?.url ?? null) : null,
       feedFailures: health.failures,
       outageAlertedAt: health.alertedAt,
+      lastTick,
       version: env.CF_VERSION_METADATA ?? null,
     });
   },
 };
+
+/**
+ * @typedef {object} Outcome
+ * @property {'announced' | 'nothing-new' | 'rate-limited' | 'unavailable' | 'empty'} result
+ * @property {'rss' | 'archive' | null} source Which read answered.
+ * @property {string[]} announced URLs posted in this pass.
+ */
+
+/**
+ * @typedef {object} Tick
+ * @property {string} at ISO time the pass started.
+ * @property {string} trigger `cron` or `manual`.
+ * @property {string} result An Outcome result, or `error`.
+ * @property {'rss' | 'archive' | null} source
+ * @property {string[]} announced
+ * @property {string} [error]
+ */
 
 /**
  * @typedef {object} Env

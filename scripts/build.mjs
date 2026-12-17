@@ -58,6 +58,9 @@ function runScript(file) {
 }
 
 const keepDown = process.argv.includes('--keep-server');
+// `--mode staging` picks the staging Worker in cloudflare.config.ts.
+const modeAt = process.argv.indexOf('--mode');
+const modeArgs = modeAt === -1 ? [] : ['--mode', process.argv[modeAt + 1]];
 const pid = devServerRunning();
 
 if (pid) log(`dev server running (pid ${pid}) — stopping it`);
@@ -72,7 +75,7 @@ rmSync(viteCache, { recursive: true, force: true });
 log('cleared node_modules/.vite');
 
 // Refresh the self-hosted media before the build so the fresh files land in
-// dist/client and ship with the deploy. Both steps are best-effort on purpose:
+// the build output and ship with the deploy. Both steps are best-effort on purpose:
 // gen-og keeps the previous og.jpg on failure, and sync-thumbs degrades to the
 // committed thumbnails / the YouTube CDN, so a network blip on the feed must not
 // fail the build gate.
@@ -85,7 +88,7 @@ if (!runScript(join(root, 'scripts', 'sync-thumbs.mjs'))) {
 
 let ok = false;
 try {
-  ok = astro('build');
+  ok = astro('build', ...modeArgs);
 } finally {
   if (pid && !keepDown) {
     rmSync(viteCache, { recursive: true, force: true });
