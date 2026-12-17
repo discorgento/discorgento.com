@@ -14,6 +14,8 @@
 <style>
   .wordmark {
     margin-top: 3.5rem;
+    /* Room for the descender, which hangs below the tight line box. */
+    padding-bottom: 0.12em;
     overflow-x: clip;
     text-align: center;
     user-select: none;
@@ -78,11 +80,18 @@
       if (!s || !w || !h) return;
 
       const style = getComputedStyle(word);
-      s.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      s.letterSpacing = style.letterSpacing;
+      const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       const text = word.dataset.word ?? '';
+      s.font = font;
+      s.letterSpacing = style.letterSpacing;
       const m = s.measureText(text);
       const baseline = (h + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+      // The line box is tighter than the glyphs: grow the drawing so the tail
+      // of the "g" is not cut off. Resizing a canvas resets its text settings.
+      const tall = Math.max(h, Math.ceil(baseline + m.actualBoundingBoxDescent) + 2);
+      source.height = tall;
+      s.font = font;
+      s.letterSpacing = style.letterSpacing;
       const theme = getComputedStyle(document.documentElement);
       const name = text.slice(0, -1);
       // Solid mix, not transparency: see-through dots look muddy.
@@ -92,7 +101,7 @@
       s.fillText(text.slice(-1), s.measureText(name).width, baseline);
 
       width = w + PAD * 2;
-      height = h + PAD * 2;
+      height = tall + PAD * 2;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -103,7 +112,7 @@
         height: `${height}px`,
       });
 
-      cloud.buildFromCanvas(source, w, h, dpr, {
+      cloud.buildFromCanvas(source, w, tall, dpr, {
         maxCells: Math.round(w / 4),
         dotRadius: 0.44,
         pad: PAD,
