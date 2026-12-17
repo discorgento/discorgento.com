@@ -23,18 +23,19 @@ jobs:
       - run: npm run check
       - run: npm run lint
       - run: npm test
-      - run: npm run build
+      # develop builds for the staging Worker: the mode is recorded in the build
+      # output and picks the Worker name in cloudflare.config.ts.
+      - run: npm run build -- --mode ${{ github.ref == 'refs/heads/develop' && 'staging' || 'production' }}
       # The deploy jobs ship this exact build instead of rebuilding: the output
       # bakes in the feeds fetched at build time, so a second build could deploy
-      # something other than what passed the gates above. Hidden files are
-      # included because dist/client/.assetsignore keeps the generated
-      # wrangler.json out of the public assets.
+      # something other than what passed the gates above. The output lives in a
+      # hidden directory, hence include-hidden-files.
       - name: Upload build output
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: dist
-          path: dist/
+          name: build-output
+          path: .cloudflare/output/
           include-hidden-files: true
           retention-days: 3
 
@@ -55,17 +56,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # Only for the wrangler version pinned in the lockfile; nothing is built.
+      # Only for the cf version pinned in the lockfile; nothing is built.
       - run: npm ci
       - uses: actions/download-artifact@v8
         with:
-          name: dist
-          path: dist/
-      - uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config ./dist/server/wrangler.json
+          name: build-output
+          path: .cloudflare/output/
+      - run: npx cf deploy --prebuilt --mode production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_SEND_TELEMETRY: "false"
 
   deploy-staging:
     name: Deploy to Cloudflare Workers (staging)
@@ -84,10 +85,10 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v8
         with:
-          name: dist
-          path: dist/
-      - uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config ./dist/server/wrangler.json --name staging
+          name: build-output
+          path: .cloudflare/output/
+      - run: npx cf deploy --prebuilt --mode staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_SEND_TELEMETRY: "false"

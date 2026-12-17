@@ -7,10 +7,11 @@ dist/
 # Astro generated types
 .astro/
 
-# Wrangler (Cloudflare)
-# wrangler.jsonc (production) and wrangler.staging.jsonc (staging) ARE versioned — no secrets inside.
-# .wrangler/ may contain sensitive state; a local wrangler.toml would conflict
-# with the versioned wrangler.jsonc — if one exists, delete it.
+# Cloudflare
+# cloudflare.config.ts IS versioned (no secrets inside). .cloudflare/ is build
+# output and local state; .wrangler/ is the announcer Worker's and may contain
+# sensitive state.
+.cloudflare/
 .wrangler/
 wrangler.toml
 
