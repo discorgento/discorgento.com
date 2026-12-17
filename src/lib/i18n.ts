@@ -107,6 +107,8 @@ export const locales = {
     'home.hosts.role.host': 'Host',
     'home.hosts.role.cohostCommunity': 'Co-Host & Community Manager',
     'home.hosts.role.cohostAdmin': 'Co-Host & Admin',
+    'home.hosts.role.columnist': 'Columnist & Contributor',
+    'home.hosts.role.contributor': 'Contributor',
     'team.eyebrow': 'equipe',
     'team.title': 'quem faz o discorgento',
     'team.desc':
@@ -270,6 +272,8 @@ export const locales = {
     'home.hosts.role.host': 'Host',
     'home.hosts.role.cohostCommunity': 'Co-Host & Community Manager',
     'home.hosts.role.cohostAdmin': 'Co-Host & Admin',
+    'home.hosts.role.columnist': 'Columnist & Contributor',
+    'home.hosts.role.contributor': 'Contributor',
     'team.eyebrow': 'team',
     'team.title': 'the people behind discorgento',
     'team.desc':
@@ -434,6 +438,8 @@ export const locales = {
     'home.hosts.role.host': 'Host',
     'home.hosts.role.cohostCommunity': 'Co-Host & Community Manager',
     'home.hosts.role.cohostAdmin': 'Co-Host & Admin',
+    'home.hosts.role.columnist': 'Columnist & Contributor',
+    'home.hosts.role.contributor': 'Contributor',
     'team.eyebrow': 'equipo',
     'team.title': 'quién hace discorgento',
     'team.desc':
