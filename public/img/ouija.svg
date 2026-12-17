@@ -1,0 +1,27 @@
+<!--
+  Copyright (c) 2026 discorgento (https://discorgento.com/)
+  SPDX-License-Identifier: MIT
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 2 92 118" role="img" aria-label="ouija planchette">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c39bff"/>
+      <stop offset=".5" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#5b21b6"/>
+    </linearGradient>
+  </defs>
+  <!-- the planchette: broad top with a soft dip, the point down to the letter -->
+  <path fill="url(#g)" d="M21 8 C12 11 8 23 8 40 C8 64 24 93 50 116 C76 93 92 64 92 40 C92 23 88 11 79 8 C70 6 60 13 50 13 C40 13 30 6 21 8 Z"/>
+  <path fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"
+        transform="translate(50 60) scale(.88) translate(-50 -60)"
+        d="M21 8 C12 11 8 23 8 40 C8 64 24 93 50 116 C76 93 92 64 92 40 C92 23 88 11 79 8 C70 6 60 13 50 13 C40 13 30 6 21 8 Z"/>
+  <!-- two stars -->
+  <g fill="#ffffff" fill-opacity=".85">
+    <path d="M27 40 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5 z"/>
+    <path d="M73 40 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5 z"/>
+  </g>
+  <!-- the window the answer shows through: a prompt -->
+  <circle cx="50" cy="71" r="17" fill="#130926"/>
+  <path d="M43 64 L50 71 L43 78" fill="none" stroke="#e7a6ff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52.5 78 H59" stroke="#c4b5fd" stroke-width="5.5" stroke-linecap="round"/>
+</svg>

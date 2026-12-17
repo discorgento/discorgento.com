@@ -9,8 +9,10 @@ import brandUrl from '@fontsource-variable/geist-mono/files/geist-mono-latin-wgh
 import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import monoUrl from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import CookieConsent from '~/components/CookieConsent.astro';
+import Effects from '~/components/Effects.astro';
 import Footer from '~/components/Footer.astro';
 import Navbar from '~/components/Navbar.astro';
+import TabBar from '~/components/TabBar.astro';
 import { LOCALES, type Locale, stripLocale, useTranslations } from '~/lib/i18n';
 import { LINKS } from '~/lib/links';
 
@@ -37,9 +39,6 @@ const {
 } = Astro.props;
 const locale = Astro.currentLocale ?? 'pt-BR';
 const t = useTranslations(locale);
-// The home page renders its own masthead; skip the shared Navbar there.
-// `stripLocale` collapses '/', '/en', '/en/', '/es', '/es/' to '/' alike.
-const isHome = stripLocale(Astro.url.pathname) === '/';
 const siteTitle = t('site.title');
 const pageTitle = title ? `${title} · ${siteTitle}` : siteTitle;
 const pageDescription = description ?? t('home.hero.subtitle');
@@ -202,22 +201,17 @@ const structuredData = {
         fragment scrolls the page but leaves keyboard focus behind on the link,
         so the next Tab resumes inside the masthead instead of at the content. */}
     <a href="#main" class="skip-link">{t('nav.skip')}</a>
-    {!isHome && <Navbar />}
-    {/* The home page ships its own <main> because its masthead banner has to sit
-        outside <main> — a <header> nested in <main> is not a banner landmark.
-        Every other page gets the shared wrapper here. */}
-    {isHome ? (
+    <Effects />
+    <Navbar />
+    <main
+      id="main"
+      tabindex="-1"
+      class="mx-auto w-full max-w-[74rem] flex-1 px-5 sm:px-6 focus:outline-none"
+    >
       <slot />
-    ) : (
-      <main
-        id="main"
-        tabindex="-1"
-        class="mx-auto w-full max-w-[74rem] flex-1 px-5 sm:px-6 focus:outline-none"
-      >
-        <slot />
-      </main>
-    )}
+    </main>
     <Footer />
+    <TabBar />
     <CookieConsent />
 
     <script>

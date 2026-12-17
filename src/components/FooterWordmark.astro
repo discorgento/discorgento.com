@@ -1,0 +1,169 @@
+---
+// The giant footer wordmark, drawn as dust that scatters under the pointer.
+// Same effect as ouija.discorgento.com (discorgento/ouija, MIT).
+---
+
+{/* Decorative. The fallback word comes from a pseudo-element, so it stays out
+    of the a11y tree and the contrast audit. */}
+<div class="wordmark" aria-hidden="true">
+  <div class="word" data-word="discorgento_">
+    <canvas></canvas>
+  </div>
+</div>
+
+<style>
+  .wordmark {
+    margin-top: 3.5rem;
+    overflow-x: clip;
+    text-align: center;
+    user-select: none;
+    /* Same face and tracking as the lockup, so it reads as the logo. */
+    font-family: var(--font-brand);
+    font-weight: 700;
+    line-height: 0.85;
+    letter-spacing: -0.07em;
+    font-size: clamp(2.5rem, 12.5vw, 10.5rem);
+    color: color-mix(in srgb, var(--color-on-background) 6%, transparent);
+  }
+  .word {
+    position: relative;
+    display: inline-block;
+    touch-action: pan-y;
+  }
+  .word::after {
+    content: attr(data-word);
+  }
+  .word.dust::after {
+    visibility: hidden;
+  }
+  canvas {
+    position: absolute;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  import { ParticleCloud } from '~/lib/dust';
+
+  const PAD = 80;
+  const word = document.querySelector<HTMLElement>('.wordmark .word');
+  const canvas = word?.querySelector('canvas');
+  const ctx = canvas?.getContext('2d');
+
+  if (word && canvas && ctx) {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const cloud = new ParticleCloud();
+    const pointer = { x: -999, y: -999, vx: 0, vy: 0, over: false };
+    let frame = 0;
+    let last = 0;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    const paint = () => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      cloud.render(ctx);
+    };
+
+    /* Draws the word off screen and samples it into particles. The plain text
+       stays visible if this cannot run. */
+    const build = () => {
+      const w = word.offsetWidth;
+      const h = word.offsetHeight;
+      const source = document.createElement('canvas');
+      source.width = w;
+      source.height = h;
+      const s = source.getContext('2d', { willReadFrequently: true });
+      if (!s || !w || !h) return;
+
+      const style = getComputedStyle(word);
+      s.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      s.letterSpacing = style.letterSpacing;
+      const text = word.dataset.word ?? '';
+      const m = s.measureText(text);
+      const baseline = (h + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+      const theme = getComputedStyle(document.documentElement);
+      const name = text.slice(0, -1);
+      // Solid mix, not transparency: see-through dots look muddy.
+      s.fillStyle = `color-mix(in srgb, ${theme.getPropertyValue('--color-on-background')} 45%, ${theme.getPropertyValue('--color-background')})`;
+      s.fillText(name, 0, baseline);
+      s.fillStyle = theme.getPropertyValue('--color-brand-500');
+      s.fillText(text.slice(-1), s.measureText(name).width, baseline);
+
+      width = w + PAD * 2;
+      height = h + PAD * 2;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      Object.assign(canvas.style, {
+        left: `${-PAD}px`,
+        top: `${-PAD}px`,
+        width: `${width}px`,
+        height: `${height}px`,
+      });
+
+      cloud.buildFromCanvas(source, w, h, dpr, {
+        maxCells: Math.round(w / 4),
+        dotRadius: 0.44,
+        pad: PAD,
+        repelRadius: Math.min(94, Math.max(32, h * 0.55)),
+        forceScale: 0.55 + 0.45 * Math.min(1, h / 140),
+      });
+      word.classList.add('dust');
+      paint();
+    };
+
+    /* Runs only while something is moving. */
+    const tick = (now: number) => {
+      const dt = Math.min(now - last, 50) / 1000;
+      last = now;
+      const decay = 0.82 ** (dt * 60);
+      pointer.vx *= decay;
+      pointer.vy *= decay;
+      const energy = cloud.step(dt, pointer.over, pointer.x, pointer.y, pointer.vx, pointer.vy);
+      if (!pointer.over && energy < 0.15) {
+        cloud.resetToHome();
+        frame = 0;
+      } else {
+        frame = requestAnimationFrame(tick);
+      }
+      paint();
+    };
+
+    const move = (e: PointerEvent) => {
+      if (still.matches || !cloud.count) return;
+      const box = canvas.getBoundingClientRect();
+      const x = e.clientX - box.left;
+      const y = e.clientY - box.top;
+      const clamp = (v: number) => Math.max(-45, Math.min(45, v));
+      pointer.vx = pointer.over ? clamp(x - pointer.x) : 0;
+      pointer.vy = pointer.over ? clamp(y - pointer.y) : 0;
+      Object.assign(pointer, { x, y, over: true });
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    const leave = () => {
+      pointer.over = false;
+    };
+
+    word.addEventListener('pointermove', move);
+    word.addEventListener('pointerdown', (e) => {
+      move(e);
+      if (frame) cloud.burst(pointer.x, pointer.y);
+    });
+    word.addEventListener('pointerleave', leave);
+    word.addEventListener('pointercancel', leave);
+
+    let settle = 0;
+    document.fonts.ready.then(() => {
+      // Reports once on observe, which does the first draw.
+      new ResizeObserver(() => {
+        clearTimeout(settle);
+        settle = window.setTimeout(build, 120);
+      }).observe(word);
+    });
+  }
+</script>

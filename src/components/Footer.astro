@@ -1,5 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import FooterWordmark from '~/components/FooterWordmark.astro';
 import { useTranslations } from '~/lib/i18n';
 import { LINKS } from '~/lib/links';
 
@@ -15,7 +16,7 @@ const substackUrl = LINKS.substack;
 const twitterUrl = LINKS.twitter;
 ---
 
-<footer class="mt-12 border-t-2 border-on-background bg-surface sm:mt-16">
+<footer class="mt-12 border-t border-border bg-surface sm:mt-16">
   <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
     <div class="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
       <div class="max-w-xs">
@@ -27,11 +28,16 @@ const twitterUrl = LINKS.twitter;
         </a>
         <p class="mt-3 text-sm leading-relaxed text-muted">{t('footer.description')}</p>
       </div>
-      <div class="font-mono text-sm">
+      <div class="text-sm">
         <p class="eyebrow mb-4">
           <span class="text-brand-500">●</span> {t('footer.social')}
         </p>
-        <ul class="space-y-6 sm:space-y-8">
+        <ul class="grid gap-x-10 gap-y-6 sm:grid-cols-2 sm:gap-y-4">
+          <li>
+            <a href={LINKS.ouija} target="_blank" rel="noopener noreferrer" class="py-3.5 text-muted transition hover:text-brand-400">
+              ouija.discorgento.com
+            </a>
+          </li>
           <li>
             <a href={discordUrl} target="_blank" rel="noopener noreferrer" class="py-3.5 text-muted transition hover:text-brand-400">
               discorgento.com/discord
@@ -65,9 +71,7 @@ const twitterUrl = LINKS.twitter;
         </ul>
       </div>
     </div>
-    <!-- Decorative wordmark. Drawn from a pseudo-element so it stays out of the a11y tree
-         and out of the contrast audit: it is a texture, not content. -->
-    <div class="footer-wordmark" aria-hidden="true"></div>
+    <FooterWordmark />
     <div class="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-6">
       <p class="font-mono text-xs text-muted/85">© {new Date().getFullYear()} discorgento</p>
       <p class="font-mono text-xs text-muted/85">{t('footer.since')}</p>
@@ -92,24 +96,4 @@ const twitterUrl = LINKS.twitter;
 </footer>
 
 <style>
-  .footer-wordmark {
-    margin-block-start: 3.5rem;
-    overflow-x: clip;
-    pointer-events: none;
-    user-select: none;
-    text-align: center;
-    /* Same face and tracking as the lockup, so the ghost reads as the logo.
-       Mono at -0.07em runs ~6.4em for 12 glyphs: 12.5vw keeps it inside a
-       375px phone, and the 10.5rem cap inside the 72rem container. */
-    font-family: var(--font-brand);
-    font-weight: 700;
-    line-height: 0.85;
-    letter-spacing: -0.07em;
-    font-size: clamp(2.5rem, 12.5vw, 10.5rem);
-    color: color-mix(in srgb, var(--color-on-background) 4%, transparent);
-  }
-
-  .footer-wordmark::after {
-    content: 'discorgento_';
-  }
 </style>
