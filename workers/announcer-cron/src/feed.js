@@ -149,7 +149,7 @@ function delayFor(attempt, waitMs) {
  */
 
 /**
- * @typedef {{ok: true, posts: Post[]}
+ * @typedef {{ok: true, source: 'rss' | 'archive', posts: Post[]}
  *   | {ok: false, reason: 'rate-limited', status: number}
  *   | {ok: false, reason: 'unavailable', error: string}} FeedResult
  */
@@ -217,7 +217,7 @@ export async function readFeed(options = {}) {
   const posts = await readArchive();
   if (posts) {
     console.warn(`[announcer] feed ${feed.reason}, read the archive instead`);
-    return { ok: true, posts };
+    return { ok: true, source: 'archive', posts };
   }
   return feed;
 }
@@ -256,7 +256,7 @@ async function readRss({ attempts = RETRY.attempts } = {}) {
       if (!response.ok) throw new Error(`feed answered ${response.status}`);
       const text = await response.text();
       if (!text.includes('<item>')) throw new Error('feed carried no items');
-      return { ok: true, posts: parseFeed(text) };
+      return { ok: true, source: 'rss', posts: parseFeed(text) };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       outcome = { ok: false, reason: 'unavailable', error: message };
