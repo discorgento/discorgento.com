@@ -26,7 +26,7 @@ import { formatEpDate, thumb } from '~/lib/youtube';
  *
  * Google gives a video rich result only on a page whose main purpose is one
  * video, so the player sits right under the h1. It becomes a real iframe only
- * with consent or on play (see the note on the player below). Everything below
+ * on play or from a `?t=` link (see the note on the player below). Everything below
  * it is the text that lets the page rank and be quoted: the summary, key
  * points, chapters, people, Q&A and the transcript.
  */
@@ -147,12 +147,11 @@ const h2Class =
       </dl>
     </header>
 
-    {/* The player follows the visitor's consent. Even the youtube-nocookie
-        embed loads a Google script that sets cookies (NID, _GRECAPTCHA) on
-        page load, which the privacy page promises not to do without consent.
-        So the page ships the cover with a play button, and the script below
-        swaps in the iframe when consent is granted (at load or later) or when
-        the visitor presses play. Without JS the cover is a plain link to the
+    {/* Even the youtube-nocookie embed loads a Google script that sets cookies
+        (NID, _GRECAPTCHA) on page load, which the privacy page promises not to
+        do without consent. So the page ships the cover with a play button, and
+        the script below swaps in the iframe when the visitor presses play (or
+        right away for a `?t=` link once consent is granted). Without JS the cover is a plain link to the
         video on YouTube. The video stays declared to Google through the
         VideoObject JSON-LD and the video sitemap. `?t=` in the page URL (the
         chapter links, and the Clip urls in the JSON-LD) sets the start. */}
@@ -396,11 +395,12 @@ const h2Class =
     player.replaceChildren(iframe);
   }
 
-  if (document.documentElement.dataset.consent === 'granted') play(start, false);
-  window.addEventListener('dg:consent', (event) => {
-    const granted = (event as CustomEvent<{ granted: boolean }>).detail?.granted;
-    if (granted && !player?.querySelector('iframe')) play(start, false);
-  });
+  // The cover stays until the visitor presses play: a player created then is
+  // laid out at the size the page has at that moment. The exception is a `?t=`
+  // link from someone who already consented, which opens at that moment.
+  if (start > 0 && document.documentElement.dataset.consent === 'granted') {
+    play(start, false);
+  }
 
   document.addEventListener('click', (event) => {
     const target = event.target as Element | null;
