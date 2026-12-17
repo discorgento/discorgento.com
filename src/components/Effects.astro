@@ -1,0 +1,231 @@
+---
+// Page-wide decorative effects, rendered once by MainLayout. All of them are
+// progressive enhancements: without JS, with reduced motion or on a browser
+// lacking a feature, the page is simply still.
+---
+
+<canvas class="embers" data-embers aria-hidden="true"></canvas>
+
+<style is:global>
+  /* Orange sparks behind the content. */
+  .embers {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+
+  /* A light that follows the cursor inside cards. */
+  .toc a,
+  .hosts a,
+  .edition,
+  main article {
+    --glow: 234 106 58;
+  }
+  .ouija {
+    --glow: 139 92 246;
+  }
+  /* !important because the components' scoped `background` shorthand carries
+     more attribute selectors than these can, and would reset the image. */
+  .toc a:hover,
+  .hosts a:hover,
+  .edition:hover,
+  main article:hover {
+    background-image: radial-gradient(
+      18rem circle at var(--mx, 50%) var(--my, 50%),
+      rgb(var(--glow) / 0.18),
+      transparent 70%
+    ) !important;
+  }
+  .ouija:hover {
+    background-image:
+      radial-gradient(
+      18rem circle at var(--mx, 50%) var(--my, 50%),
+      rgb(var(--glow) / 0.18),
+      transparent 70%
+    ),
+      linear-gradient(100deg, rgb(139 92 246 / 0.16), rgb(139 92 246 / 0.05)) !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Cards lift a little. */
+    .toc a,
+    .hosts a {
+      transition: translate 0.2s, border-color 0.2s;
+    }
+    .toc a:hover,
+    .hosts a:hover {
+      translate: 0 -4px;
+    }
+
+    /* The hero arrives in sequence. */
+    .hero .cols > div > * {
+      animation: fx-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .hero .cols > div > :nth-child(2) {
+      animation-delay: 0.08s;
+    }
+    .hero .cols > div > :nth-child(3) {
+      animation-delay: 0.16s;
+    }
+    .hero .cols > div > :nth-child(n + 4) {
+      animation-delay: 0.24s;
+    }
+
+    /* The Ouija demo tilts towards the cursor. */
+    .teaser {
+      transform: perspective(60rem) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.15s ease-out, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    /* Sections rise as they scroll into view, where the browser can tie an
+       animation to scrolling. Elsewhere they are just there. */
+    @supports (animation-timeline: view()) {
+      .sec-head,
+      .toc li,
+      .hosts li,
+      .ouija {
+        animation: fx-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+
+  @keyframes fx-rise {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+</style>
+
+<script>
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const CARDS = '.toc a, .hosts a, .edition, .ouija, main article';
+
+  // Delegated, so cards that arrive later with a server island work too.
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!(e.target instanceof Element)) return;
+      const card = e.target.closest<HTMLElement>(CARDS);
+      if (card) {
+        const box = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - box.left}px`);
+        card.style.setProperty('--my', `${e.clientY - box.top}px`);
+      }
+      const demo = e.target.closest<HTMLElement>('.teaser');
+      if (demo && !still.matches) {
+        const box = demo.getBoundingClientRect();
+        demo.style.setProperty('--ry', `${((e.clientX - box.left) / box.width - 0.5) * 8}deg`);
+        demo.style.setProperty('--rx', `${(0.5 - (e.clientY - box.top) / box.height) * 8}deg`);
+      }
+    },
+    { passive: true },
+  );
+  document.addEventListener('pointerout', (e) => {
+    if (!(e.target instanceof Element)) return;
+    const demo = e.target.closest<HTMLElement>('.teaser');
+    if (demo && !demo.contains(e.relatedTarget as Node | null)) {
+      demo.style.removeProperty('--rx');
+      demo.style.removeProperty('--ry');
+    }
+  });
+
+  interface Ember {
+    x: number;
+    y: number;
+    size: number;
+    speed: number;
+    phase: number;
+    vx: number;
+    vy: number;
+  }
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-embers]');
+  const ctx = canvas?.getContext('2d');
+
+  // Desktop only: redrawing the whole screen nonstop costs phones battery.
+  const desktop = window.matchMedia('(min-width: 768px) and (pointer: fine)');
+
+  if (canvas && ctx && desktop.matches && !still.matches) {
+    let width = 0;
+    let height = 0;
+    let embers: Ember[] = [];
+    let frame = 0;
+    let last = 0;
+    const pointer = { x: -1000, y: -1000 };
+
+    const spawn = (y: number): Ember => ({
+      x: Math.random() * width,
+      y,
+      size: 0.8 + Math.random() * 1.8,
+      speed: 12 + Math.random() * 28,
+      phase: Math.random() * Math.PI * 2,
+      vx: 0,
+      vy: 0,
+    });
+
+    const resize = () => {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const count = Math.min(90, Math.round((width * height) / 18000));
+      embers = Array.from({ length: count }, () => spawn(Math.random() * height));
+    };
+
+    const draw = (time: number) => {
+      const step = Math.min((time - last) / 1000, 0.05);
+      last = time;
+      ctx.clearRect(0, 0, width, height);
+      for (const [i, p] of embers.entries()) {
+        // The cursor pushes nearby sparks away.
+        const dx = p.x - pointer.x;
+        const dy = p.y - pointer.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance > 0 && distance < 130) {
+          const force = ((130 - distance) / 130) * 600 * step;
+          p.vx += (dx / distance) * force;
+          p.vy += (dy / distance) * force;
+        }
+        p.vx *= 0.94;
+        p.vy *= 0.94;
+        p.x += (p.vx + Math.sin(time / 1400 + p.phase) * 8) * step;
+        p.y += (p.vy - p.speed) * step;
+        if (p.y < -10) embers[i] = spawn(height + 10);
+
+        const flicker = 0.35 + 0.25 * Math.sin(time / 500 + p.phase * 3);
+        ctx.fillStyle = `rgb(255 140 80 / ${flicker})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      frame = requestAnimationFrame(draw);
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+      },
+      { passive: true },
+    );
+    // requestAnimationFrame already stops in a hidden tab.
+    frame = requestAnimationFrame(draw);
+    still.addEventListener('change', () => {
+      if (!still.matches) return;
+      cancelAnimationFrame(frame);
+      ctx.clearRect(0, 0, width, height);
+    });
+  }
+</script>

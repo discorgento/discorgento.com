@@ -12,4 +12,6 @@ export const LINKS = {
   github: 'https://github.com/discorgento',
   twitter: 'https://twitter.com/discorgento',
   instagram: 'https://www.instagram.com/discorgento/',
+  ouija: 'https://ouija.discorgento.com/',
+  ouijaGithub: 'https://github.com/discorgento/ouija',
 } as const;

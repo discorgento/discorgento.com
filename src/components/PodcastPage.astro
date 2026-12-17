@@ -79,7 +79,7 @@ const podcastJsonLd = {
 ---
 
 <MainLayout title={t('podcast.metaTitle')} description={t('podcast.desc')} jsonLd={podcastJsonLd}>
-  <section class="border-b-2 border-on-background py-10 sm:py-20">
+  <section class="border-b border-border py-10 sm:py-20">
     <p class="eyebrow mb-3 sm:mb-4">
       <span class="text-brand-500">●</span> {t('podcast.eyebrow')}
     </p>
@@ -87,28 +87,30 @@ const podcastJsonLd = {
       {t('podcast.title')}
     </h1>
     <p class="mt-3 max-w-2xl leading-relaxed text-muted sm:mt-4">{t('podcast.desc')}</p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" class="rounded-lg bg-brand-500 px-5 py-3 font-semibold text-background transition hover:bg-brand-400">
+        {t('podcast.channel')} →
+      </a>
+      <a href={spotifyUrl} target="_blank" rel="noopener noreferrer" class="rounded-lg border border-border px-5 py-3 font-semibold text-on-background transition hover:border-brand-500">
+        {t('podcast.spotifyChannel')} →
+      </a>
+    </div>
   </section>
 
   <section class="py-10 sm:py-14">
-    <div class="mb-8 flex flex-col items-start justify-between gap-4 border-2 border-on-background bg-surface p-5 sm:mb-10 sm:flex-row sm:items-center sm:p-6">
-      <div>
-        <p class="font-mono text-xs uppercase tracking-wider text-muted">youtube</p>
-        <h2 class="mt-2 font-display text-xl font-bold tracking-tight">{t('podcast.seeAllTitle')}</h2>
-        <p class="mt-1 font-mono text-xs text-muted">{t('podcast.seeAllDesc')}</p>
-      </div>
-      <a
-        href={youtubeUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-block bg-brand-500 px-6 py-3 font-semibold text-background transition hover:bg-brand-400"
-      >
-        {t('podcast.channel')} →
-      </a>
-    </div>
     <p class="eyebrow mb-5 sm:mb-6">
       <span class="text-brand-500">●</span> {t('podcast.latest')}
     </p>
-    <div class="border-b-2 border-on-background">
+    <input
+      type="search"
+      name="q"
+      data-episode-search
+      aria-label={t('podcast.search')}
+      placeholder={t('podcast.search')}
+      class="mb-6 w-full rounded-lg border border-border bg-surface px-4 py-3 text-on-background placeholder:text-muted sm:max-w-md"
+    />
+    <p class="mb-6 text-muted" data-episode-none role="status" hidden>{t('podcast.noResults')}</p>
+    <div class="border-b border-border" data-episode-list>
       <Episodes server:defer locale={locale}>
         <Episodes slot="fallback" locale={locale} videos={videos} />
       </Episodes>
@@ -119,27 +121,36 @@ const podcastJsonLd = {
     <p class="eyebrow mb-5 sm:mb-6">
       <span class="text-brand-500">●</span> {t('podcast.spotify')}
     </p>
-    <div class="mb-8 flex flex-col items-start justify-between gap-4 border-2 border-on-background bg-surface p-5 sm:mb-10 sm:flex-row sm:items-center sm:p-6">
-      <div>
-        <p class="font-mono text-xs uppercase tracking-wider text-muted">spotify</p>
-        <h2 class="mt-2 font-display text-xl font-bold tracking-tight">{t('podcast.spotifyTitle')}</h2>
-        <p class="mt-1 font-mono text-xs text-muted">{t('podcast.spotifyDesc')}</p>
-      </div>
-      <a
-        href={spotifyUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-block bg-brand-500 px-6 py-3 font-semibold text-background transition hover:bg-brand-400"
-      >
-        {t('podcast.spotifyChannel')} →
-      </a>
-    </div>
     <iframe
       src="https://open.spotify.com/embed/playlist/4pU2Abae7J8vdY4yqPCXRc?utm_source=generator&theme=0"
-      class="min-h-[320px] w-full border-2 border-on-background bg-surface sm:min-h-[380px]"
+      class="min-h-[320px] w-full rounded-xl border border-border bg-surface sm:min-h-[380px]"
       allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
       loading="lazy"
       title={t('podcast.spotifyEmbedTitle')}
     ></iframe>
   </section>
+
+  <script>
+    // Filters the episode list by title, ignoring case and accents. The list is
+    // a server island, so it is queried on each run and watched for the swap.
+    const input = document.querySelector<HTMLInputElement>('[data-episode-search]');
+    const list = document.querySelector('[data-episode-list]');
+    const none = document.querySelector<HTMLElement>('[data-episode-none]');
+    const fold = (text: string) =>
+      text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+    const filter = () => {
+      const query = fold(input?.value.trim() ?? '');
+      let shown = 0;
+      for (const item of list?.querySelectorAll<HTMLElement>('[data-episode]') ?? []) {
+        const match = fold(item.querySelector('h3')?.textContent ?? '').includes(query);
+        item.style.display = match ? '' : 'none';
+        if (match) shown++;
+      }
+      if (none) none.hidden = !query || shown > 0;
+    };
+
+    input?.addEventListener('input', filter);
+    if (list) new MutationObserver(filter).observe(list, { childList: true, subtree: true });
+  </script>
 </MainLayout>

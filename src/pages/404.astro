@@ -19,7 +19,7 @@ const switchLinks = LOCALES.filter((l) => l !== locale).map((l) => ({
   robots="noindex, follow"
 >
   <section class="mx-auto max-w-xl py-16 sm:py-24">
-    <div class="border-y-2 border-on-background py-12 text-center sm:py-16">
+    <div class="border-y border-border py-12 text-center sm:py-16">
       <p class="eyebrow">
         <span class="text-brand-500">●</span> {t('notFound.eyebrow')}
       </p>
@@ -30,7 +30,7 @@ const switchLinks = LOCALES.filter((l) => l !== locale).map((l) => ({
       <p class="mt-6 font-mono text-xs text-muted/85">{Astro.url.pathname}</p>
       <a
         href={homeUrl}
-        class="mt-8 inline-block bg-brand-500 px-6 py-3 font-semibold text-background transition hover:bg-brand-400 sm:mt-10"
+        class="mt-8 inline-block rounded-lg bg-brand-500 px-6 py-3 font-semibold text-background transition hover:bg-brand-400 sm:mt-10"
       >
         ← {t('nav.home')}
       </a>

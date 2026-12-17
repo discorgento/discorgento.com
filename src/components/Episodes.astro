@@ -1,6 +1,5 @@
 ---
 import EpisodeArt from '~/components/EpisodeArt.astro';
-import YouTubeStamp from '~/components/YouTubeStamp.astro';
 import { mergeWithCatalog, toCard } from '~/lib/episodes';
 import { intlLocale, useTranslations } from '~/lib/i18n';
 import type { Video } from '~/lib/youtube';
@@ -44,9 +43,6 @@ const dateFormatter = new Intl.DateTimeFormat(intlLocale(locale), {
   timeZone: 'UTC',
 });
 
-// The mark text is site copy, so it follows the locale like everything else.
-const stampText = t('episodes.stamp');
-
 function formatDate(published: string): string {
   try {
     return dateFormatter.format(new Date(published));
@@ -76,27 +72,22 @@ function isoDate(published: string): string {
       const iso = isoDate(v.published);
       return (
         <a
+          data-episode
           href={v.href}
           {...(v.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          class="group grid gap-3 border-t border-border py-5 transition hover:bg-surface sm:py-6 md:grid-cols-[4rem_8rem_1fr_auto] md:items-center md:gap-6"
+          class="group grid gap-3 border-t border-border py-5 transition hover:bg-surface sm:py-6 md:grid-cols-[4rem_15rem_1fr_auto] md:items-center md:gap-6"
         >
           <span class="font-mono text-sm text-brand-500">{num ? `#${num}` : '● ep'}</span>
-          <span class="relative block w-full md:w-32">
+          <span class="relative block w-full md:w-60">
             {/* Empty alt: the thumbnail repeats the episode title that sits
                 right next to it. Labelling both made the link announce its
                 target twice — worse once the title below became a real h3. */}
               <EpisodeArt
                 id={v.id}
                 alt=""
-                imgClass="aspect-video w-full border border-border object-cover"
-                sizes="(min-width: 768px) 8rem, 90vw"
+                imgClass="aspect-video w-full rounded-lg border border-border object-cover"
+                sizes="(min-width: 768px) 15rem, 90vw"
               />
-            <YouTubeStamp
-              uid={`ep-${v.id}`}
-              class="absolute right-1.5 top-1.5 z-10"
-            >
-              {stampText}
-            </YouTubeStamp>
           </span>
           <span class="block">
             {/* h3, not a styled span: the page goes h1 (podcast) > h2 (platform
@@ -109,7 +100,7 @@ function isoDate(published: string): string {
                 formatted text alone ("10 de out. de 2023") has to be re-parsed,
                 and its day/month order is a guess for anything that is not a
                 pt-BR reader. No visual change — the text is unchanged. */}
-            <span class="mt-1 block font-mono text-xs text-muted">
+            <span class="mt-1 block text-sm text-muted">
               {iso && date ? <><time datetime={iso}>{date}</time> · </> : null}
               {v.external ? 'youtube' : t('episode.eyebrow')}
             </span>

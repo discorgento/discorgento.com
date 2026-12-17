@@ -240,6 +240,7 @@ const privacyHref = getRelativeLocaleUrl(locale, '/privacidade');
      spine matches the edition/newsletter cards so it reads as part of the site
      rather than a bolted-on overlay. */
   .consent {
+    border-radius: 0.75rem;
     position: fixed;
     z-index: 80;
     inset-inline: 1rem;
@@ -304,13 +305,14 @@ const privacyHref = getRelativeLocaleUrl(locale, '/privacidade');
      --color-muted (not --color-border) so it clears the 3:1 non-text contrast.
      The global :focus-visible ring supplies the visible keyboard focus. */
   .consent-btn {
+    border-radius: 0.5rem;
     min-height: 44px;
     padding-inline: 1rem;
     border: 2px solid var(--color-muted);
     background: transparent;
     color: var(--color-on-background);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
     transition:
@@ -342,7 +344,7 @@ const privacyHref = getRelativeLocaleUrl(locale, '/privacidade');
     .consent-btn {
       min-height: 40px;
       padding-inline: 0.75rem;
-      font-size: 0.7rem;
+      font-size: 0.8125rem;
     }
   }
 

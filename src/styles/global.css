@@ -94,6 +94,8 @@
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
+  /* Anchors land below the sticky header. */
+  scroll-padding-top: 5rem;
   /* Stops the scroll chaining past the ends of the document, which otherwise
      hands the gesture to the browser's back/forward swipe mid-page. */
   overscroll-behavior-y: none;
@@ -202,13 +204,14 @@ body::after {
    helpers above.
 */
 .skip-link {
+  border-radius: 0.5rem;
   position: fixed;
   top: 0;
   left: 0;
   z-index: 200;
   padding: 0.75rem 1.25rem;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--color-background);
@@ -229,7 +232,7 @@ body::after {
 */
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.2em;
@@ -348,9 +351,9 @@ body::after {
   position: relative;
   display: block;
   border: 1px solid var(--color-border);
-  border-left: 6px solid var(--color-brand-500);
+  border-radius: 0.75rem;
   background: var(--color-surface);
-  padding: 2rem;
+  padding: 1.5rem;
   transition: background 0.15s;
   overflow: hidden;
 }
@@ -382,13 +385,11 @@ body::after {
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   align-items: center;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-size: 0.875rem;
   color: var(--color-muted);
 }
 .zine .edition .meta .tag {
+  border-radius: 0.25rem;
   background: var(--color-brand-700);
   color: #fff;
   padding: 0.15rem 0.55rem;
@@ -396,7 +397,7 @@ body::after {
 .zine .edition h3 {
   margin-top: 1rem;
   font-weight: 600;
-  font-size: clamp(1.15rem, 3vw, 2.1rem);
+  font-size: clamp(1.15rem, 2.2vw, 1.5rem);
   letter-spacing: -0.01em;
   line-height: 1.25;
   max-width: 42rem;
@@ -404,18 +405,8 @@ body::after {
 }
 .zine .edition .go {
   margin-top: 1.25rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   color: var(--color-brand-400);
-}
-/* Cards inside the paper block stay ink-dark, so they flip the tokens back
-   and set their own color (the section's black is inherited, not a var). */
-.zine section.block.inverted .edition {
-  --color-on-background: #f3efe9;
-  --color-on-surface: #e7e2da;
-  --color-muted: #a49c90;
-  --color-border: #2e2923;
-  color: var(--color-on-background);
 }
 @media (prefers-reduced-motion: reduce) {
   .zine .edition::after {

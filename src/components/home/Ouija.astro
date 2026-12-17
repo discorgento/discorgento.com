@@ -1,0 +1,226 @@
+---
+import { useTranslations } from '~/lib/i18n';
+import { LINKS } from '~/lib/links';
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<aside class="wrap">
+  <div class="ouija">
+    <div>
+      <p class="name">
+        <img src="/img/ouija.svg" alt="" width={32} height={41} />
+        <strong>ouija</strong> <span>{t('home.ouija.eyebrow')}</span>
+      </p>
+      <h2>{t('home.ouija.tagline')}</h2>
+      <p class="desc">{t('home.ouija.desc')}</p>
+      <div class="actions">
+        <a href={LINKS.ouija} target="_blank" rel="noopener noreferrer" class="go">
+          {t('home.ouija.cta')} →
+        </a>
+        <a href={LINKS.ouijaGithub} target="_blank" rel="noopener noreferrer" class="code">
+          GitHub ↗
+        </a>
+      </div>
+    </div>
+    {/* A real session with several agents. The loop plays like a GIF; clicking
+        it opens the whole recording in a modal. */}
+    <button type="button" class="teaser" data-demo-open aria-haspopup="dialog">
+      <video
+        src="/img/ouija-demo.mp4"
+        poster="/img/ouija-poster.webp"
+        width="1280"
+        height="800"
+        muted
+        loop
+        playsinline
+        preload="none"
+        aria-hidden="true"
+      ></video>
+      <span class="expand">▶ {t('home.ouija.watch')}</span>
+    </button>
+  </div>
+</aside>
+
+<dialog class="demo-modal" data-demo-modal aria-label={t('home.ouija.demo')}>
+  <button type="button" class="close" data-demo-close aria-label={t('home.ouija.close')}>✕</button>
+  <video src="/img/ouija-full.mp4" width="1600" height="1000" controls muted playsinline preload="none"></video>
+</dialog>
+
+<style>
+  .ouija {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+    margin-bottom: 3rem;
+    padding: 1.5rem;
+    border: 1px solid rgb(139 92 246 / 0.4);
+    border-radius: 0.75rem;
+    background: linear-gradient(100deg, rgb(139 92 246 / 0.16), rgb(139 92 246 / 0.05));
+  }
+  @media (min-width: 900px) {
+    .ouija {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      padding: 2rem;
+    }
+  }
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .name strong {
+    font-size: 1.25rem;
+  }
+  .name span {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: #c4b5fd;
+  }
+  h2 {
+    margin-top: 1.25rem;
+    font-weight: 600;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .desc {
+    margin-top: 0.75rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .go {
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.5rem;
+    background: #6d28d9;
+    color: #fff;
+    font-weight: 600;
+  }
+  .go:hover {
+    background: #5b21b6;
+  }
+  .code {
+    padding-block: 0.75rem;
+    color: #c4b5fd;
+  }
+  .code:hover {
+    text-decoration: underline;
+  }
+  .teaser {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid rgb(139 92 246 / 0.4);
+    border-radius: 0.75rem;
+    cursor: zoom-in;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .teaser:hover,
+  .teaser:focus-visible {
+    border-color: #8b5cf6;
+    box-shadow: 0 1.5rem 3.5rem -1.5rem rgb(139 92 246 / 0.6);
+  }
+  .teaser video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .expand {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 0.5rem;
+    background: #6d28d9;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .demo-modal {
+    width: min(94vw, 138vh, 100rem);
+    max-width: none;
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    border: 1px solid rgb(139 92 246 / 0.5);
+    border-radius: 0.75rem;
+    background: #130926;
+  }
+  .demo-modal::backdrop {
+    background: rgb(0 0 0 / 0.82);
+    backdrop-filter: blur(4px);
+  }
+  .demo-modal video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+  }
+  .close {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.5rem);
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.5rem;
+    background: #130926;
+    color: #fff;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  const open = document.querySelector<HTMLButtonElement>('[data-demo-open]');
+  const modal = document.querySelector<HTMLDialogElement>('[data-demo-modal]');
+  const loop = open?.querySelector('video');
+  const full = modal?.querySelector('video');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let onScreen = false;
+
+  if (open && modal && loop && full) {
+    // Autoplay needs the property, not only the attribute.
+    loop.muted = true;
+    const sync = () => {
+      if (onScreen && !modal.open && !still.matches) loop.play().catch(() => {});
+      else loop.pause();
+    };
+    new IntersectionObserver(
+      ([entry]) => {
+        onScreen = !!entry?.isIntersecting;
+        sync();
+      },
+      { threshold: 0.4 },
+    ).observe(open);
+
+    open.addEventListener('click', () => {
+      modal.showModal();
+      sync();
+      full.currentTime = 0;
+      full.play().catch(() => {});
+    });
+    modal.querySelector('[data-demo-close]')?.addEventListener('click', () => modal.close());
+    // A click on the backdrop lands on the dialog itself.
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.close();
+    });
+    // Also covers Esc.
+    modal.addEventListener('close', () => {
+      full.pause();
+      sync();
+    });
+  }
+</script>

@@ -1,0 +1,36 @@
+{
+  // The Substack → Discord announcer, run entirely on Cloudflare: a cron
+  // trigger reads the public feed and posts through the Discord webhook. No
+  // PAT, no GitHub credential — see src/index.js for why it is not in Actions.
+  //
+  // Deployed by hand, from the repo root — there is no pipeline for it:
+  //   npx wrangler deploy --config workers/announcer-cron/wrangler.jsonc
+  // and the one secret it needs is set once with:
+  //   npx wrangler secret put DISCORD_WEBHOOK_URL --config workers/announcer-cron/wrangler.jsonc
+  "name": "discorgento-announcer-cron",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-09",
+  // No routes and no assets on purpose: this Worker is invoked by its cron
+  // trigger, never by the site's traffic. The fetch handler only reports
+  // status.
+  "triggers": {
+    // Every 10 minutes: an announcement leaves within 10 minutes of the post
+    // appearing in the feed. Raise it to "17 * * * *" if hourly is enough.
+    "crons": ["*/10 * * * *"]
+  },
+  // The last announced post. A Durable Object needs no namespace created by
+  // hand — the migration below registers the class on deploy.
+  "durable_objects": {
+    "bindings": [{ "name": "STATE", "class_name": "AnnouncerState" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AnnouncerState"] }],
+  // Exposes {id, tag, timestamp} of the deployed build as CF_VERSION_METADATA,
+  // which the status endpoint reports — the deploy is manual, so this is how a
+  // forgotten `wrangler deploy` becomes visible instead of silent.
+  "version_metadata": {
+    "binding": "CF_VERSION_METADATA"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

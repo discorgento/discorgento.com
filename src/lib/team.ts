@@ -114,6 +114,54 @@ export const team: TeamMember[] = [
       { label: 'github', url: 'https://github.com/coutodev' },
     ],
   },
+  {
+    slug: 'gabriel-fonseca',
+    name: 'Gabriel Fonseca',
+    roleKey: 'home.hosts.role.columnist',
+    bio: {
+      'pt-BR':
+        'Tech Lead com mais de 20 anos em e-commerce, APIs e Adobe Commerce. Também escreve sobre IA e o papel do desenvolvedor.',
+      en: "Tech Lead with over 20 years in e-commerce, APIs and Adobe Commerce. Also writes about AI and the developer's role.",
+    },
+    fallback: null,
+    socials: [
+      { label: 'linkedin', url: 'https://www.linkedin.com/in/gabrielpef/' },
+      { label: 'github', url: 'https://github.com/gfonseca-dev' },
+    ],
+  },
+  {
+    slug: 'hewerson-freitas',
+    name: 'Hewerson Alves Freitas',
+    roleKey: 'home.hosts.role.contributor',
+    bio: {
+      'pt-BR':
+        'Engenheiro de Software Sênior. Backend, integrações e IA na engenharia, com PHP, Laravel e Adobe Commerce.',
+      en: 'Senior Software Engineer. Backend, integrations and AI in engineering, with PHP, Laravel and Adobe Commerce.',
+    },
+    fallback: null,
+    socials: [
+      {
+        label: 'linkedin',
+        url: 'https://www.linkedin.com/in/hewersonfreitas/',
+      },
+      { label: 'github', url: 'https://github.com/hewersonfreitas' },
+    ],
+  },
+  {
+    slug: 'luique-cruz',
+    name: 'Luique Cruz',
+    roleKey: 'home.hosts.role.contributor',
+    bio: {
+      'pt-BR':
+        'Mais de 10 anos em e-commerce e no ecossistema React. Atua com frontend, full stack e integrações com IA.',
+      en: 'Over 10 years in e-commerce and the React ecosystem. Works on frontend, full stack and AI integrations.',
+    },
+    fallback: null,
+    socials: [
+      { label: 'linkedin', url: 'https://www.linkedin.com/in/luique-cruz/' },
+      { label: 'github', url: 'https://github.com/Luiquecruz' },
+    ],
+  },
 ];
 
 /**
