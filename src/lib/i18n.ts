@@ -69,8 +69,15 @@ export const locales = {
       'Comunidade que nasceu no Magento e hoje fala de tecnologia em geral: PHP, JS, e-commerce, IA e o que vier. Podcast, newsletter e troca de conhecimento todo dia.',
     'home.hero.ctaDiscord': 'Entrar no Discord',
     'home.stats.since': 'desde 2021',
+    'home.ouija.eyebrow': 'projeto da comunidade',
+    'home.ouija.desc':
       'Rode Claude Code, Codex ou qualquer agente lado a lado, em projetos, abas e divisões, e veja qual deles precisa de você. Open source, feito pela comunidade discorgento.',
+    'home.ouija.tagline': 'a mesa que invoca seus agentes.',
+    'home.ouija.demo':
       'Vídeo do ouija: vários agentes trabalhando ao mesmo tempo em três projetos, com avisos quando terminam',
+    'home.ouija.watch': 'ver em tela grande',
+    'home.ouija.close': 'Fechar vídeo',
+    'home.ouija.cta': 'conhecer o ouija',
     'home.episodes.eyebrow': 'podcast',
     'home.episodes.title': 'episódios',
     'home.newsletter.eyebrow': 'newsletter',
@@ -225,8 +232,15 @@ export const locales = {
       'A community born in Magento that now talks about tech in general: PHP, JS, e-commerce, AI and whatever comes next. Podcast, newsletter and daily knowledge sharing.',
     'home.hero.ctaDiscord': 'Join the Discord',
     'home.stats.since': 'since 2021',
+    'home.ouija.eyebrow': 'community project',
+    'home.ouija.desc':
       'Run Claude Code, Codex or any agent side by side in projects, tabs and splits, and see which one needs you. Open source, made by the discorgento community.',
+    'home.ouija.tagline': 'the agent summoning board.',
+    'home.ouija.demo':
       'ouija video: several agents working at once across three projects, with alerts as they finish',
+    'home.ouija.watch': 'watch full size',
+    'home.ouija.close': 'Close video',
+    'home.ouija.cta': 'discover ouija',
     'home.episodes.eyebrow': 'podcast',
     'home.episodes.title': 'episodes',
     'home.newsletter.eyebrow': 'newsletter',
@@ -382,8 +396,15 @@ export const locales = {
       'Comunidad que nació en Magento y hoy habla de tecnología en general: PHP, JS, e-commerce, IA y lo que venga. Podcast, newsletter e intercambio de conocimiento todos los días.',
     'home.hero.ctaDiscord': 'Entrar al Discord',
     'home.stats.since': 'desde 2021',
+    'home.ouija.eyebrow': 'proyecto de la comunidad',
+    'home.ouija.desc':
       'Ejecuta Claude Code, Codex o cualquier agente lado a lado, en proyectos, pestañas y divisiones, y mira cuál te necesita. Open source, hecho por la comunidad discorgento.',
+    'home.ouija.tagline': 'la tabla que invoca a tus agentes.',
+    'home.ouija.demo':
       'Video de ouija: varios agentes trabajando a la vez en tres proyectos, con avisos cuando terminan',
+    'home.ouija.watch': 'ver en grande',
+    'home.ouija.close': 'Cerrar video',
+    'home.ouija.cta': 'conocer ouija',
     'home.episodes.eyebrow': 'podcast',
     'home.episodes.title': 'episodios',
     'home.newsletter.eyebrow': 'newsletter',

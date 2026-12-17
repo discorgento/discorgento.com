@@ -4,6 +4,7 @@ import EpisodePlayer from '~/components/home/EpisodePlayer.astro';
 import EpisodesBand from '~/components/home/EpisodesBand.astro';
 import Hero from '~/components/home/Hero.astro';
 import Join from '~/components/home/Join.astro';
+import Ouija from '~/components/home/Ouija.astro';
 import PullQuote from '~/components/home/PullQuote.astro';
 import Team from '~/components/home/Team.astro';
 import LatestEpisode from '~/components/LatestEpisode.astro';
@@ -37,6 +38,7 @@ const hosts = getTeam(locale);
     the whole page: the .zine root, buttons and section heads. */}
 <div class="zine -mx-5 sm:-mx-6">
   <Hero locale={locale} discord={discord} />
+  <Ouija locale={locale} />
   {latest && (
     <LatestEpisode server:defer locale={locale}>
       <LatestEpisode slot="fallback" locale={locale} video={latest} />
