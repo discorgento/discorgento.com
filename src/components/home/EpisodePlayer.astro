@@ -31,6 +31,7 @@ const t = useTranslations(locale);
 <style>
   /* ---- episode player (modal) ---- */
   .ep-modal {
+    border-radius: 0.75rem;
     /* Size explicitly: never rely on the UA's fit-content for a dialog whose
        only child is an absolutely positioned iframe (that collapses to 0).
        height must be resolved (fit-content): with inset:0 and height:auto the
@@ -62,6 +63,7 @@ const t = useTranslations(locale);
     border: 0;
   }
   .ep-modal-close {
+    border-radius: 0.5rem;
     position: absolute;
     top: 0.5rem;
     right: 0.5rem;
@@ -85,6 +87,7 @@ const t = useTranslations(locale);
 
   /* ---- toast (copiar convite) ---- */
   .toast {
+    border-radius: 0.5rem;
     position: fixed;
     left: 50%;
     bottom: 1.5rem;
@@ -94,7 +97,7 @@ const t = useTranslations(locale);
     visibility: hidden;
     padding: 0.6rem 1rem;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: var(--color-on-background);

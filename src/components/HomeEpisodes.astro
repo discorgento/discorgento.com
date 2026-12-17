@@ -1,6 +1,5 @@
 ---
 import EpisodeArt from '~/components/EpisodeArt.astro';
-import YouTubeStamp from '~/components/YouTubeStamp.astro';
 import { toCard } from '~/lib/episodes';
 import { useTranslations } from '~/lib/i18n';
 import type { Video } from '~/lib/youtube';
@@ -74,7 +73,6 @@ if (videos === undefined) {
               ? { smallScreenSource: { media: '(max-width: 767px)', src: MOBILE_PLACEHOLDER } }
               : {})}
           />
-          <YouTubeStamp uid={`home-${ep.id}`} />
         </div>
         <div class="body">
           <p class="meta">
@@ -82,7 +80,6 @@ if (videos === undefined) {
             <span class="date">{formatEpDate(ep.published, locale)}</span>
           </p>
           <h3 class="title">{ep.title}</h3>
-          <p class="go">{t('home.toc.watch')}</p>
         </div>
       </a>
       ))}
@@ -120,55 +117,29 @@ if (videos === undefined) {
   .zine .ep {
     position: relative;
     border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
     background: var(--color-surface);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: 5px 5px 0 var(--color-brand-500);
     transition: background 0.15s, transform 0.2s, box-shadow 0.2s;
   }
   .zine .ep:hover {
     background: var(--color-background);
-    transform: translate(-2px, -2px);
-    box-shadow: 8px 8px 0 var(--color-brand-500);
+    border-color: var(--color-brand-500);
   }
   /* Phone: the card stacks like desktop — a full-width cover so the art is
      actually visible, with the body underneath. Single column, and only the
      first three cards; desktop keeps all six in the grid. */
   @media (max-width: 767px) {
-    .zine .ep {
-      box-shadow: 3px 3px 0 var(--color-brand-500);
-    }
-    .zine .ep:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 5px 5px 0 var(--color-brand-500);
-    }
     .zine .eps > *:nth-child(n + 4) {
       display: none;
     }
-  }
-  .zine .ep::before {
-    content: '';
-    position: absolute;
-    top: 0.55rem;
-    left: 0.9rem;
-    z-index: 1;
-    width: 3.25rem;
-    height: 1.05rem;
-    background: rgb(236 103 55 / 0.55);
-    transform: rotate(-4deg);
-    pointer-events: none;
   }
   .zine .ep .art-wrap {
     position: relative;
     overflow: hidden;
     aspect-ratio: 16/9;
-  }
-  .zine .ep .art-wrap :global(.yt-pill) {
-    position: absolute;
-    top: 0.55rem;
-    right: 0.55rem;
-    z-index: 2;
   }
   /* The <picture> wrapper is display: contents via EpisodeArt's Tailwind
      `contents` class (a scoped rule here cannot match an element rendered by
@@ -197,10 +168,7 @@ if (videos === undefined) {
     align-items: baseline;
     justify-content: space-between;
     gap: 0.75rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+    font-size: 0.875rem;
     color: var(--color-muted);
   }
   .zine .ep .meta .num {
@@ -216,85 +184,6 @@ if (videos === undefined) {
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .zine .ep .go {
-    margin-top: auto;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--color-brand-400);
-    transition: color 0.2s ease;
-  }
-  .zine .ep:hover .go {
-    color: var(--color-brand-500);
-  }
-  /* Tear on hover: same clip-path band as the host photos in Home. */
-  .zine .ep .art-wrap::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background-color: var(--color-on-background);
-    opacity: 0;
-    clip-path: inset(30% 0 44% 0);
-    will-change: transform, clip-path, opacity;
-  }
-  .zine .ep:hover .art-wrap::after {
-    animation: 0.42s steps(3, end) dg-tear both;
-  }
-  @keyframes dg-tear {
-    0% {
-      opacity: 0;
-      transform: none;
-      clip-path: inset(30% 0 44% 0);
-    }
-    33% {
-      opacity: 0.85;
-      transform: translateX(-0.5rem);
-      clip-path: inset(42% 0 30% 0);
-    }
-    66% {
-      opacity: 0.6;
-      transform: translateX(0.35rem);
-      clip-path: inset(18% 0 56% 0);
-    }
-    100% {
-      opacity: 0;
-      transform: none;
-      clip-path: inset(30% 0 44% 0);
-    }
-  }
-
-  /* Grid cascade on reveal — the `.eps` lives inside Home's .reveal band; the
-     island's cards are inserted after .in, so the animation fires on insert.
-     The ancestors (.js .zine .reveal.in) belong to Home's markup, so they must
-     stay inside :global() or the island's own hash would be required on them
-     and the gate would never match. */
-  :global(.js .zine .reveal.in) .eps > * {
-    animation: dg-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  :global(.js .zine .reveal.in) .eps > *:nth-child(1) {
-    animation-delay: 0.06s;
-  }
-  :global(.js .zine .reveal.in) .eps > *:nth-child(2) {
-    animation-delay: 0.13s;
-  }
-  :global(.js .zine .reveal.in) .eps > *:nth-child(3) {
-    animation-delay: 0.2s;
-  }
-  :global(.js .zine .reveal.in) .eps > *:nth-child(4) {
-    animation-delay: 0.27s;
-  }
-  @keyframes dg-rise {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
   /* Mobile: the same slimming pass as the consent card and the privacy page —
      tighter list gap, tighter cards, smaller type. Declared last so it wins
      over the base sizes above. */
@@ -307,26 +196,17 @@ if (videos === undefined) {
       gap: 0.3rem;
     }
     .zine .ep .meta {
-      font-size: 0.7rem;
-      letter-spacing: 0.1em;
+      font-size: 0.8125rem;
     }
     .zine .ep .title {
       font-size: 0.95rem;
     }
-    .zine .ep .go {
-      font-size: 0.72rem;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :global(.js .zine .reveal.in) .eps > * {
-      animation: none;
-    }
-    .zine .ep .go,
     .zine .ep .art-wrap :global(.art) {
       transition: none;
     }
-    .zine .ep:hover .go,
     .zine .ep:hover .art-wrap :global(.art) {
       transform: none;
     }

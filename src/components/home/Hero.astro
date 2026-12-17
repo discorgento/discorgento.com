@@ -1,0 +1,93 @@
+---
+import DiscordStats from '~/components/DiscordStats.astro';
+import LatestEdition from '~/components/LatestEdition.astro';
+import type { DiscordStats as DiscordStatsData } from '~/lib/discord';
+import { useTranslations } from '~/lib/i18n';
+import { LINKS } from '~/lib/links';
+
+interface Props {
+  locale: string;
+  discord: DiscordStatsData | null;
+}
+
+const { locale, discord } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section class="hero">
+  <div class="wrap cols">
+    <div>
+    <p class="eyebrow"><span class="o">●</span> {t('home.hero.eyebrow')}</p>
+    <h1>{t('home.hero.title')}</h1>
+    <p class="lead-text">{t('home.hero.lead')}</p>
+    <div class="actions">
+      <a href={LINKS.discord} target="_blank" rel="noopener noreferrer" class="btn">
+        {t('home.hero.ctaDiscord')} →
+      </a>
+    </div>
+    <DiscordStats server:defer locale={locale}>
+      <DiscordStats slot="fallback" locale={locale} stats={discord} />
+    </DiscordStats>
+    </div>
+    <div>
+      <p class="eyebrow news-label">{t('home.newsletter.title')} · {t('home.newsletter.eyebrow')}</p>
+      {/* Server island: a new Substack post shows up without a redeploy. The
+          card styles are in global.css, shared with the fallback. */}
+      <LatestEdition server:defer locale={locale}>
+        <a href={LINKS.substack} target="_blank" rel="noopener noreferrer" class="edition" slot="fallback">
+          <p class="meta"><span class="tag">{t('home.newsletter.tag')}</span></p>
+          <h3>{t('home.newsletter.empty')}</h3>
+          <p class="go">{t('home.sign.substack')}</p>
+        </a>
+      </LatestEdition>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cols {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .cols {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 3rem;
+    }
+  }
+  .news-label {
+    margin-bottom: 0.75rem;
+  }
+  .hero {
+    padding-block: 3rem 2.5rem;
+  }
+  @media (min-width: 900px) {
+    .hero {
+      padding-block: 5rem 4rem;
+    }
+  }
+  h1 {
+    margin-top: 1rem;
+    max-width: 16ch;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .lead-text {
+    margin-top: 1.25rem;
+    max-width: 38rem;
+    font-size: 1.1rem;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-block: 2rem 1rem;
+  }
+</style>

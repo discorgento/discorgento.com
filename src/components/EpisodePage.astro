@@ -26,7 +26,7 @@ import { formatEpDate, thumb } from '~/lib/youtube';
  *
  * Google gives a video rich result only on a page whose main purpose is one
  * video, so the player sits right under the h1. It becomes a real iframe only
- * with consent or on play (see the note on the player below). Everything below
+ * on play or from a `?t=` link (see the note on the player below). Everything below
  * it is the text that lets the page rank and be quoted: the summary, key
  * points, chapters, people, Q&A and the transcript.
  */
@@ -123,7 +123,7 @@ const h2Class =
   </nav>
 
   <article>
-    <header class="border-b-2 border-on-background pb-8 pt-6 sm:pb-12 sm:pt-8">
+    <header class="border-b border-border pb-8 pt-6 sm:pb-12 sm:pt-8">
       <p class="eyebrow mb-3 sm:mb-4">
         <span class="text-brand-500">●</span> {t('episode.eyebrow')} {tag}
       </p>
@@ -147,18 +147,17 @@ const h2Class =
       </dl>
     </header>
 
-    {/* The player follows the visitor's consent. Even the youtube-nocookie
-        embed loads a Google script that sets cookies (NID, _GRECAPTCHA) on
-        page load, which the privacy page promises not to do without consent.
-        So the page ships the cover with a play button, and the script below
-        swaps in the iframe when consent is granted (at load or later) or when
-        the visitor presses play. Without JS the cover is a plain link to the
+    {/* Even the youtube-nocookie embed loads a Google script that sets cookies
+        (NID, _GRECAPTCHA) on page load, which the privacy page promises not to
+        do without consent. So the page ships the cover with a play button, and
+        the script below swaps in the iframe when the visitor presses play (or
+        right away for a `?t=` link once consent is granted). Without JS the cover is a plain link to the
         video on YouTube. The video stays declared to Google through the
         VideoObject JSON-LD and the video sitemap. `?t=` in the page URL (the
         chapter links, and the Clip urls in the JSON-LD) sets the start. */}
     <div
       id="player"
-      class="relative mt-8 aspect-video w-full scroll-mt-6 border-2 border-on-background bg-black sm:mt-12"
+      class="relative mt-8 aspect-video w-full overflow-hidden rounded-xl border border-border bg-black sm:mt-12"
       data-episode-player
       data-embed={embedUrl}
       data-title={`${t('episode.playerTitle')}: ${title}`}
@@ -180,7 +179,7 @@ const h2Class =
           tiers={[320, 640, 1024, 1280]}
         />
         <span class="absolute inset-0 grid place-items-center bg-black/25 transition group-hover:bg-black/10">
-          <span class="bg-brand-500 px-6 py-3 font-semibold text-background shadow-[5px_5px_0_var(--color-on-background)] transition group-hover:bg-brand-400">
+          <span class="rounded-lg bg-brand-500 px-6 py-3 font-semibold text-background transition group-hover:bg-brand-400">
             ▶ {t('episode.play')}
           </span>
         </span>
@@ -191,7 +190,7 @@ const h2Class =
         href={watchUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-muted transition hover:border-brand-500 hover:text-brand-400"
+        class="rounded-lg border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-muted transition hover:border-brand-500 hover:text-brand-400"
       >
         {t('episode.watchYoutube')} ↗
       </a>
@@ -199,7 +198,7 @@ const h2Class =
         href={LINKS.spotify}
         target="_blank"
         rel="noopener noreferrer"
-        class="border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-muted transition hover:border-brand-500 hover:text-brand-400"
+        class="rounded-lg border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-muted transition hover:border-brand-500 hover:text-brand-400"
       >
         {t('episode.listenSpotify')} ↗
       </a>
@@ -248,7 +247,7 @@ const h2Class =
           </p>
           {/* Collapsed, but in the HTML: crawlers read <details> content, and the
               timestamps make every paragraph a deep link into the video. */}
-          <details class="group mt-4 border border-border">
+          <details class="group mt-4 rounded-xl border border-border">
             <summary class="cursor-pointer px-4 py-3 font-mono text-xs uppercase tracking-wider text-muted transition hover:text-brand-400">
               {t('episode.transcriptToggle')}
             </summary>
@@ -266,7 +265,7 @@ const h2Class =
         </section>
       </div>
 
-      <aside class="space-y-10 lg:sticky lg:top-6 lg:self-start">
+      <aside class="space-y-10 lg:sticky lg:top-20 lg:self-start">
         {data.chapters.length > 0 && (
           <section aria-labelledby="chapters">
             <h2 id="chapters" class="eyebrow">
@@ -326,7 +325,7 @@ const h2Class =
     </div>
   </article>
 
-  <nav aria-label={t('episode.all')} class="grid gap-3 border-t-2 border-on-background py-8 sm:grid-cols-3 sm:py-10">
+  <nav aria-label={t('episode.all')} class="grid gap-3 border-t border-border py-8 sm:grid-cols-3 sm:py-10">
     <div>
       {newer && (
         <a href={episodePath(newer.slug, l)} class="group block">
@@ -396,11 +395,12 @@ const h2Class =
     player.replaceChildren(iframe);
   }
 
-  if (document.documentElement.dataset.consent === 'granted') play(start, false);
-  window.addEventListener('dg:consent', (event) => {
-    const granted = (event as CustomEvent<{ granted: boolean }>).detail?.granted;
-    if (granted && !player?.querySelector('iframe')) play(start, false);
-  });
+  // The cover stays until the visitor presses play: a player created then is
+  // laid out at the size the page has at that moment. The exception is a `?t=`
+  // link from someone who already consented, which opens at that moment.
+  if (start > 0 && document.documentElement.dataset.consent === 'granted') {
+    play(start, false);
+  }
 
   document.addEventListener('click', (event) => {
     const target = event.target as Element | null;

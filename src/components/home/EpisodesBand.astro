@@ -14,7 +14,7 @@ const t = useTranslations(locale);
 ---
 
 <!-- EPISÓDIOS -->
-<section class="block reveal band-eps">
+<section class="block">
   <div class="wrap">
     <div class="sec-head">
       <div>
@@ -34,16 +34,3 @@ const t = useTranslations(locale);
     </HomeEpisodes>
   </div>
 </section>
-
-<style>
-  /* Band plane: hatch leaning the other way from the hero's, wider pitch. The
-     cards themselves are styled in HomeEpisodes.astro. */
-  :global(.zine) .band-eps {
-    background-color: var(--color-surface);
-    background-image: repeating-linear-gradient(
-      45deg,
-      rgb(236 103 55 / 0.05) 0 1px,
-      transparent 1px 12px
-    );
-  }
-</style>

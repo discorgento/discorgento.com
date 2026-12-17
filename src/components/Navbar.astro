@@ -11,19 +11,7 @@ import {
 } from '~/lib/i18n';
 import { LINKS } from '~/lib/links';
 
-interface Props {
-  /** The home page renders its own big masthead, so it can drop this small lockup. */
-  showLockup?: boolean;
-  /**
-   * Render the root as <header> (a banner landmark). The home page sets this to
-   * false because it already has a banner — the masthead — and two banners fail
-   * axe's landmark-no-duplicate-banner.
-   */
-  banner?: boolean;
-}
-
 type Section = {
-  n: string;
   label: string;
   href: string;
   external?: boolean;
@@ -32,8 +20,6 @@ type Section = {
 
 const locale = Astro.currentLocale ?? 'pt-BR';
 const t = useTranslations(locale);
-const { showLockup = true, banner = true } = Astro.props;
-const NavRoot = banner ? 'header' : 'div';
 
 const substackUrl = LINKS.substack;
 const discordUrl = LINKS.discord;
@@ -52,17 +38,14 @@ const isActive = (href: string) => {
 // Numbered index: the sections of the zine, in reading order.
 const sections: Section[] = [
   {
-    n: '01',
     label: t('nav.podcast'),
     href: getRelativeLocaleUrl(locale, '/podcast'),
   },
   {
-    n: '02',
     label: t('nav.team'),
     href: getRelativeLocaleUrl(locale, '/quem-faz'),
   },
   {
-    n: '03',
     label: t('nav.discord'),
     href: discordUrl,
     external: true,
@@ -71,8 +54,25 @@ const sections: Section[] = [
 ];
 
 const outbound = [
+  { label: 'Ouija', href: LINKS.ouija },
   { label: 'Substack', href: substackUrl },
   { label: 'GitHub', href: githubUrl },
+];
+
+// The desktop bar stays short: Discord is the button on the right, and
+// Substack and GitHub live in the footer (the mobile sheet lists them all).
+const desktopLinks = [
+  {
+    label: sections[0]?.label,
+    href: sections[0]?.href ?? homeUrl,
+    external: false,
+  },
+  {
+    label: sections[1]?.label,
+    href: sections[1]?.href ?? homeUrl,
+    external: false,
+  },
+  { label: 'Ouija', href: LINKS.ouija, external: true },
 ];
 
 // Every other edition, linked to the same page. The accessible name pairs the
@@ -97,105 +97,71 @@ const todayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
 }).format(new Date());
 ---
 
-<NavRoot class="nav-plane bg-background">
-  <div class:list={['mx-auto flex w-full max-w-[74rem] items-center justify-between gap-6 px-5 py-3 sm:px-6', !showLockup && 'max-md:hidden']}>
-    <!-- Lockup + index share one left-aligned cluster -->
+<header class="site-header">
+  <div class="mx-auto flex w-full max-w-[74rem] items-center justify-between gap-6 px-5 py-2.5 sm:px-6">
     <div class="flex min-w-0 items-center gap-8">
-      {showLockup && (
-        <a href={homeUrl} class="lockup flex shrink-0 items-center gap-2">
-          <span class="logo" aria-hidden="true">
-            <img src="/img/logo.svg" alt="" width={28} height={28} />
-            <span class="logo-ghost"></span>
-          </span>
-          <span class="text-xl font-bold lowercase tracking-[-0.07em] text-on-background [font-family:var(--font-brand)]">
-            discorgento<span class="brand-cursor" aria-hidden="true"></span>
-          </span>
-        </a>
-      )}
+      <a href={homeUrl} class="lockup flex shrink-0 items-center gap-2">
+        <span class="logo" aria-hidden="true">
+          <img src="/img/logo.svg" alt="" width={28} height={28} />
+          <span class="logo-ghost"></span>
+        </span>
+        <span class="text-xl font-bold lowercase tracking-[-0.07em] text-on-background [font-family:var(--font-brand)]">
+          discorgento<span class="brand-cursor" aria-hidden="true"></span>
+        </span>
+      </a>
 
-    <!-- Desktop: numbered index + outbound + locale control -->
-    <nav
-      class="hidden items-center gap-5 font-mono text-[0.8rem] tracking-[0.12em] uppercase md:flex"
-      aria-label={t('nav.primary')}
-    >
-      {
-        sections.map((s) => (
+      <nav class="hidden items-center gap-6 text-[0.95rem] md:flex" aria-label={t('nav.primary')}>
+        {desktopLinks.map((l) => (
           <a
-            href={s.href}
-            target={s.external ? '_blank' : undefined}
-            rel={s.external ? 'noopener noreferrer' : undefined}
-            aria-current={!s.external && isActive(s.href) ? 'page' : undefined}
+            href={l.href}
+            target={l.external ? '_blank' : undefined}
+            rel={l.external ? 'noopener noreferrer' : undefined}
+            aria-current={!l.external && isActive(l.href) ? 'page' : undefined}
             class:list={[
-              'inline-flex items-center gap-1.5 border-b-2 pt-1 pb-0.5 transition hover:text-brand-400',
-              !s.external && isActive(s.href) ? 'border-brand-500' : 'border-transparent',
-              s.brand ? 'font-bold text-brand-500' : isActive(s.href) ? 'text-on-background' : 'text-muted',
+              'border-b-2 py-1 transition hover:text-on-background',
+              !l.external && isActive(l.href)
+                ? 'border-brand-500 text-on-background'
+                : 'border-transparent text-muted',
             ]}
           >
-            {/* Decorative index number. aria-hidden keeps it out of the a11y
-                tree, but contrast is judged on rendered pixels, so the opacity
-                floor is 0.9: the span inherits its colour from the link, and
-                over brand-500 the lower steps land at 4.09:1 (0.8) and
-                3.73:1 (0.75), both under AA. At 0.9 it is 4.91:1 on brand and
-                5.23:1 on muted, so one value covers both. */}
-            <span class="text-[0.65rem] tabular-nums opacity-90" aria-hidden="true">
-              {s.n}
-            </span>
-            <span>{s.label}</span>
-            {/* Inherits the parent's colour at full strength. An opacity
-                dim here pushed it to 3.73:1 (on brand-500) and 3.94:1 (on
-                muted); the glyph is small enough to still read as secondary. */}
-            {s.external && (
-              <span class="text-[0.7rem]" aria-hidden="true">
-                ↗
-              </span>
-            )}
+            {l.label}
           </a>
-        ))
-      }
-
-      <span class="h-4 w-px bg-border" aria-hidden="true" />
-
-      {
-        outbound.map((o) => (
-          <a
-            href={o.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 border-b-2 border-transparent pt-1 pb-0.5 text-muted transition hover:text-brand-400"
-          >
-            {o.label}
-            <span class="text-[0.7rem]" aria-hidden="true">
-              ↗
-            </span>
-          </a>
-        ))
-      }
-
-      <span class="h-4 w-px bg-border" aria-hidden="true" />
-
-      <span class="inline-flex items-center gap-1.5 border border-border px-2 py-1">
-        <span class="text-on-background" aria-hidden="true">{currentCode}</span>
-        <span class="text-border" aria-hidden="true">/</span>
-        {/* The code leads the accessible name (WCAG 2.5.3 Label in Name): the
-            visible text is just "EN"/"ES", so the name starts with it before the
-            endonym. `lang` tells a screen reader to pronounce it in the target
-            language rather than the current one. */}
-        {switchLinks.map((l, i) => (
-          <>
-            {i > 0 && <span class="text-border" aria-hidden="true">·</span>}
-            <a
-              href={l.href}
-              hreflang={l.locale}
-              lang={l.locale}
-              aria-label={`${l.code}: ${l.name}`}
-              class="locale-link text-muted transition hover:text-brand-400"
-            >
-              {l.code}
-            </a>
-          </>
         ))}
-      </span>
       </nav>
+    </div>
+
+    <div class="hidden items-center gap-3 md:flex">
+      {/* Native disclosure; the script below only closes it on outside click. */}
+      <details class="lang relative text-sm" data-lang>
+        <summary class="flex cursor-pointer list-none items-center gap-1 rounded-lg px-2.5 py-2 text-muted transition hover:text-on-background">
+          <span class="sr-only">{t('nav.language')}: </span>{currentCode}
+          <span aria-hidden="true">▾</span>
+        </summary>
+        <ul class="absolute right-0 top-full mt-1 min-w-36 rounded-lg border border-border bg-surface p-1">
+          {switchLinks.map((l) => (
+            <li>
+              {/* The code leads the accessible name (WCAG 2.5.3 Label in Name). */}
+              <a
+                href={l.href}
+                hreflang={l.locale}
+                lang={l.locale}
+                aria-label={`${l.code}: ${l.name}`}
+                class="flex items-center gap-2 rounded-md px-3 py-2 text-muted transition hover:bg-surface-raised hover:text-on-background"
+              >
+                <span class="font-semibold">{l.code}</span> {l.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <a
+        href={discordUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-lg bg-brand-700 px-4 py-2 text-[0.95rem] font-semibold text-white transition hover:bg-brand-800"
+      >
+        {t('home.hero.ctaDiscord')}
+      </a>
     </div>
 
     <div class="flex items-center gap-4 md:hidden">
@@ -244,9 +210,6 @@ const todayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
               s.brand ? 'nav-sheet__item--brand' : undefined,
             ]}
           >
-            <span class="nav-sheet__n" aria-hidden="true">
-              {s.n}
-            </span>
             <span class="nav-sheet__label">{s.label}</span>
             <span class="nav-sheet__arrow" aria-hidden="true">
               {s.external ? '↗' : '→'}
@@ -280,7 +243,7 @@ const todayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
 
     <div class="nav-sheet__foot">
       <span class="nav-sheet__foot-label">{t('nav.language')}</span>
-      <span class="inline-flex items-center gap-1.5 border border-border px-2 py-1">
+      <span class="inline-flex items-center gap-1.5 rounded-lg border border-border px-2 py-1">
         <span class="text-on-background" aria-hidden="true">{currentCode}</span>
         <span class="text-border" aria-hidden="true">/</span>
         {
@@ -308,9 +271,7 @@ const todayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
   </div>
 
   <!-- Double rule, same as the zine -->
-  <div class:list={['h-0.5 bg-on-background', !showLockup && 'max-md:hidden']}></div>
-  <div class:list={['h-px bg-border', !showLockup && 'max-md:hidden']}></div>
-</NavRoot>
+</header>
 
 <style>
   /* The running head had no plane: bg-background is the same tone as the page,
@@ -319,14 +280,16 @@ const todayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
      14px to 10px because the band is ~56px tall and the coarser grid all but
      vanished at that height. background-image, not the shorthand, so the
      bg-background utility keeps owning the base colour. */
-  .nav-plane {
-    background-image: radial-gradient(
-      circle,
-      rgb(236 103 55 / 0.1) 1px,
-      transparent 1.2px
-    );
-    background-size: 10px 10px;
-    background-position: center;
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-background) 80%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  .lang summary::-webkit-details-marker {
+    display: none;
   }
   /* ---- Logo mark: same tear as the masthead, at 28px ----
      The nav mark is the same SVG, so the same mask trick works. The offsets are
@@ -407,20 +370,6 @@ const todayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
      overlay grows the hit area without moving the codes. Block-ish rather than
      full-bleed: a full-width overlay per link would make the three codes
      overlap, since they are only a couple of characters apart. */
-  @media (max-width: 639px) {
-    .locale-link {
-      position: relative;
-    }
-    .locale-link::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 44px;
-      height: 44px;
-      transform: translate(-50%, -50%);
-    }
-  }
 
   /* ---- Mobile sheet (Popover API) ----
      A top-anchored, full-bleed sheet. It drops into the top layer, so no z-index
@@ -503,6 +452,7 @@ const todayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
   /* The close control is a real 44px target; the glyph is two crossed bars so it
      reads as an X without an icon font. */
   .nav-sheet__close {
+    border-radius: 0.5rem;
     display: inline-flex;
     height: 2.75rem;
     width: 2.75rem;
@@ -574,10 +524,6 @@ const todayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
   .nav-sheet__item--out {
     color: var(--color-muted);
   }
-  .nav-sheet__n {
-    font-size: 0.72rem;
-    opacity: 0.75;
-  }
   .nav-sheet__label {
     flex: 1;
   }
@@ -620,7 +566,7 @@ const todayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
   }
   .nav-sheet__foot-label {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--color-muted);
@@ -635,7 +581,7 @@ const todayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
     padding: 0.9rem 1.25rem;
     border-top: 1px solid var(--color-border);
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: 0.8125rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-muted);
@@ -662,5 +608,15 @@ const todayLabel = new Intl.DateTimeFormat(intlLocale(locale), {
   document.addEventListener('click', (event) => {
     const panel = (event.target as HTMLElement | null)?.closest('[data-nav-panel]');
     if (panel instanceof HTMLElement) panel.hidePopover();
+  });
+
+  const lang = document.querySelector<HTMLDetailsElement>('[data-lang]');
+  document.addEventListener('click', (e) => {
+    if (lang?.open && !lang.contains(e.target as Node)) lang.open = false;
+  });
+  lang?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !lang.open) return;
+    lang.open = false;
+    lang.querySelector('summary')?.focus();
   });
 </script>

@@ -11,7 +11,7 @@ const t = useTranslations(locale);
 ---
 
 <!-- ASSINATURA (CTA) -->
-<section class="block sign reveal">
+<section class="block sign">
   <div class="wrap inner" style="padding-block: 0">
     <p class="eyebrow"><span class="o">●</span> {t('home.join.eyebrow')}</p>
     <h2>{t('home.join.title')}</h2>
@@ -20,9 +20,6 @@ const t = useTranslations(locale);
       <a href={LINKS.discord} target="_blank" rel="noopener noreferrer" class="btn">
         {t('home.hero.ctaDiscord')}
       </a>
-      <a href={LINKS.substack} target="_blank" rel="noopener noreferrer" class="btn ghost">
-        {t('home.sign.substack')}
-      </a>
       {/* Handled by EpisodePlayer's script, which owns the toast. */}
       <button type="button" class="btn ghost" data-copy={LINKS.discord}>{t('share.copy')}</button>
     </div>
@@ -30,20 +27,16 @@ const t = useTranslations(locale);
 </section>
 
 <style>
-  /* ---- assinatura (CTA) ---- */
+  /* A card inset from the page edges, so its fill reads as a shape and not as
+     a band cut off at the container width. */
   :global(.zine) .sign {
+    margin: 0 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
     background: var(--color-surface);
-    border-top: 2px solid var(--color-on-background);
   }
-  /* Band plane: wider vertical rules, mirrored rhythm against the byline.
-     background-color, never the shorthand, so the base tone above keeps winning. */
-  :global(.zine) .sign {
-    background-color: var(--color-surface);
-    background-image: repeating-linear-gradient(
-      to right,
-      rgb(236 103 55 / 0.045) 0 1px,
-      transparent 1px 9px
-    );
+  :global(.zine) section.sign.block {
+    border-top: 1px solid var(--color-border);
   }
   :global(.zine) .sign .inner {
     max-width: 42rem;
