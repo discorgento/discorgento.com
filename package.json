@@ -31,13 +31,17 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/cloudflare": "^14.4.9",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/sitemap": "^3.7.8",
     "@biomejs/biome": "^2.6.11",
     "@tailwindcss/vite": "^4.3.5",
+    "cf": "^1.1.0",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.0",
     "wrangler": "^4.169.1"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }

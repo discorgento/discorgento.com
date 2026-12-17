@@ -51,15 +51,15 @@ npm install
 npm run dev        # foreground dev server on http://localhost:4321
 ```
 
-| Command                          | What it does                                              |
-| -------------------------------- | --------------------------------------------------------- |
-| `npm run dev`                    | Dev server (foreground; Ctrl+C to stop)                   |
-| `npm run dev:start` / `dev:stop` | Dev server in the background (log in `.astro/dev.log`)    |
-| `npm run dev:reset`              | Full clean cycle: stop, clear caches, build, start fresh  |
-| `npm run build`                  | Production build to `dist/` (safe with the dev server up) |
-| `npm run check`                  | Type-check the project and templates                      |
-| `npm run lint` / `format`        | Biome check / check with fixes applied                    |
-| `npm test`                       | Unit tests for the pure `src/lib` code                    |
+| Command                          | What it does                                             |
+| -------------------------------- | -------------------------------------------------------- |
+| `npm run dev`                    | Dev server (foreground; Ctrl+C to stop)                  |
+| `npm run dev:start` / `dev:stop` | Dev server in the background (log in `.astro/dev.log`)   |
+| `npm run dev:reset`              | Full clean cycle: stop, clear caches, build, start fresh |
+| `npm run build`                  | Production build (safe with the dev server up)           |
+| `npm run check`                  | Type-check the project and templates                     |
+| `npm run lint` / `format`        | Biome check / check with fixes applied                   |
+| `npm test`                       | Unit tests for the pure `src/lib` code                   |
 
 ## Project layout
 

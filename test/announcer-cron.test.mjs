@@ -545,11 +545,84 @@ test('fetch reports status without announcing', async () => {
     lastAnnounced: second.url,
     lastAnnouncedAt: '2026-11-02T12:05:00.000Z',
     feedStatus: 'ok',
+    feedSource: 'rss',
     feedPosts: 2,
     newest: newest.url,
     feedFailures: 2,
     outageAlertedAt: null,
+    lastTick: null,
     version: { id: 'abc', tag: '', timestamp: '2026-11-10' },
   });
   assert.equal(calls.filter((call) => String(call.url) === WEBHOOK).length, 0);
+});
+
+// --- on-demand pass and the tick record ----------------------------------
+
+test('POST /run announces now and reports what happened', async () => {
+  const { calls } = stubFetch();
+  const { state, env: bindings } = env();
+  const newest = parseFeed(SUBSTACK_FEED)[0];
+
+  const response = await worker.fetch(
+    new Request('https://cron.test/run', { method: 'POST' }),
+    bindings,
+  );
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.result, 'announced');
+  assert.equal(body.source, 'rss');
+  assert.equal(body.trigger, 'manual');
+  assert.deepEqual(body.announced, [newest.url]);
+  assert.equal(calls.filter((call) => String(call.url) === WEBHOOK).length, 1);
+  assert.equal((await state.namespace.get().read())?.announced, newest.url);
+});
+
+test('GET /run never announces', async () => {
+  const { calls } = stubFetch();
+  const { env: bindings } = env();
+
+  await worker.fetch(new Request('https://cron.test/run'), bindings);
+
+  assert.equal(calls.filter((call) => String(call.url) === WEBHOOK).length, 0);
+});
+
+test('POST /run twice in a row is cooled down, not repeated', async () => {
+  const { calls } = stubFetch();
+  const { env: bindings } = env();
+  const run = () =>
+    worker.fetch(
+      new Request('https://cron.test/run', { method: 'POST' }),
+      bindings,
+    );
+
+  assert.equal((await run()).status, 200);
+  const second = await run();
+
+  assert.equal(second.status, 429);
+  assert.equal((await second.json()).result, 'cooldown');
+  assert.equal(calls.filter((call) => String(call.url) === WEBHOOK).length, 1);
+});
+
+test('a throttled tick is recorded, so the status shows it', async () => {
+  stubFetch({ feedStatus: 429 });
+  const { state, env: bindings } = env();
+
+  await worker.scheduled({}, bindings);
+
+  const tick = await state.namespace.get().tick();
+  assert.equal(tick?.trigger, 'cron');
+  assert.equal(tick?.result, 'rate-limited');
+  assert.equal(tick?.source, null);
+});
+
+test('a failed pass is recorded and still throws', async () => {
+  stubFetch({ webhookStatus: 400 });
+  const { state, env: bindings } = env();
+
+  await assert.rejects(worker.scheduled({}, bindings), /400/);
+
+  const tick = await state.namespace.get().tick();
+  assert.equal(tick?.result, 'error');
+  assert.match(tick?.error ?? '', /400/);
 });

@@ -20,7 +20,7 @@
 // 600, Geist Mono) rather than hand-editing paths.
 //
 // The SVG lives in scripts/assets/, not public/: it is a build input only, and
-// anything under public/ is copied into dist/client and deployed.
+// anything under public/ is copied into the build output and deployed.
 
 import { readFileSync, renameSync } from 'node:fs';
 import { resolve } from 'node:path';
