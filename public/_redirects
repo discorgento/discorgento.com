@@ -1,0 +1,5 @@
+# The community invite. Versioned here so it does not live only as a rule in the
+# Cloudflare dashboard: recreating the zone would otherwise turn the main
+# "join" button into a 404 with nothing in CI to notice. The invite code is the
+# same one src/lib/discord.ts reads the member counts from.
+/discord  https://discord.gg/amfwybm3yj  301
