@@ -697,3 +697,15 @@ test('the lease is given back even when the pass fails', async () => {
 
   assert.equal(state.storage.has('lease'), false);
 });
+
+test('parseFeed treats a missing byline or date as empty, not as an error', () => {
+  const [post] = parseFeed(
+    '<rss><channel><item><title>T</title><link>https://x.test/p/t</link></item></channel></rss>',
+  );
+  assert.deepEqual(post, {
+    title: 'T',
+    url: 'https://x.test/p/t',
+    published: '',
+    creator: '',
+  });
+});
