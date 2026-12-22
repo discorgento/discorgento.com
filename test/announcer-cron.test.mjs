@@ -92,11 +92,28 @@ function fakeState() {
       delete: async (key) => storage.delete(key),
     },
   };
+  // A real Durable Object runs one storage-touching call at a time (input
+  // gates), which is what makes `claim()` atomic. A plain object would let two
+  // claims interleave between their `get` and `put`, so the stub queues every
+  // method call the way the runtime does.
+  const state = new AnnouncerState(ctx, {});
+  let queue = Promise.resolve();
+  const serialized = new Proxy(state, {
+    get(target, prop) {
+      const value = target[prop];
+      if (typeof value !== 'function') return value;
+      return (...args) => {
+        const run = queue.then(() => value.apply(target, args));
+        queue = run.catch(() => {});
+        return run;
+      };
+    },
+  });
   return {
     storage,
     namespace: {
       idFromName: (name) => name,
-      get: () => new AnnouncerState(ctx, {}),
+      get: () => serialized,
     },
   };
 }
@@ -625,4 +642,58 @@ test('a failed pass is recorded and still throws', async () => {
   const tick = await state.namespace.get().tick();
   assert.equal(tick?.result, 'error');
   assert.match(tick?.error ?? '', /400/);
+});
+
+// --- one pass at a time --------------------------------------------------
+
+test('two passes that start together announce the edition once', async () => {
+  // The bug this pins: both passes read "nothing announced yet" before either
+  // wrote, so a cron tick racing a POST /run (or two POST /run) posted the same
+  // @everyone twice.
+  const stub = stubFetch();
+  const { env: bindings } = env();
+
+  await Promise.all([
+    worker.scheduled({}, bindings),
+    worker.fetch(
+      new Request('https://announcer.test/run', { method: 'POST' }),
+      bindings,
+    ),
+  ]);
+
+  assert.equal(stub.webhookCalls().length, 1);
+});
+
+test('POST /run answers 409 while another pass holds the lease', async () => {
+  stubFetch();
+  const { state, env: bindings } = env();
+  state.storage.set('lease', Date.now());
+
+  const response = await worker.fetch(
+    new Request('https://announcer.test/run', { method: 'POST' }),
+    bindings,
+  );
+
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).result, 'busy');
+});
+
+test('a pass that died does not block the next tick for ever', async () => {
+  const stub = stubFetch();
+  const { state, env: bindings } = env();
+  // A lease older than any pass can last: the pass that took it is gone.
+  state.storage.set('lease', Date.now() - 10 * 60_000);
+
+  await worker.scheduled({}, bindings);
+
+  assert.equal(stub.webhookCalls().length, 1);
+});
+
+test('the lease is given back even when the pass fails', async () => {
+  stubFetch({ webhookStatus: 400 });
+  const { state, env: bindings } = env();
+
+  await assert.rejects(worker.scheduled({}, bindings), /400/);
+
+  assert.equal(state.storage.has('lease'), false);
 });
