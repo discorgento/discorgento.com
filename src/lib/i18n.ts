@@ -183,7 +183,7 @@ export const locales = {
       'We want to measure which pages people enjoy most, so we can make the site better, and to load the YouTube player right away on episode pages. Accept or decline, no problem.',
     'consent.accept': 'Accept',
     'consent.reject': 'Decline',
-    'consent.learnMore': 'learn more',
+    'consent.learnMore': 'about privacy',
     'consent.settings': 'Your choices',
     'privacy.eyebrow': 'privacy',
     'privacy.title': 'Your data, plainly',
