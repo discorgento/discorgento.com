@@ -108,6 +108,9 @@ export default defineConfig({
       // The `video` field is not in the integration's SitemapItem type, but it
       // is passed through to the `sitemap` package, which writes it.
       serialize(item) {
+        // x-default is the pt-BR original, as in the page <head>.
+        const original = item.links?.find((link) => link.lang === 'pt-BR');
+        if (original) item.links.push({ lang: 'x-default', url: original.url });
         const video = episodeVideos.get(item.url);
         return video ? { ...item, video: [video] } : item;
       },
