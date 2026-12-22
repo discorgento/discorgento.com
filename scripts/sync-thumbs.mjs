@@ -84,7 +84,14 @@ const download = async (id, variant, size) => {
     return false;
   }
   const url = `https://i.ytimg.com/vi/${id}/${variant}.jpg`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  let res;
+  try {
+    res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (err) {
+    // A timeout on one image must not abort the ids that come after it.
+    console.warn(`  skip ${id}/${variant}: ${err.message}`);
+    return false;
+  }
   if (!res.ok) {
     console.warn(`  skip ${id}/${variant}: HTTP ${res.status}`);
     return false;

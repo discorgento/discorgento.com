@@ -40,8 +40,8 @@ export function parseFeed(xml: string): Video[] {
       const id = entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1];
       if (!id) return null;
       const title =
-        entry.match(/<media:title>([^<]+)<\/media:title>/)?.[1] ??
-        entry.match(/<title>([^<]+)<\/title>/)?.[1] ??
+        entry.match(/<media:title>([\s\S]*?)<\/media:title>/)?.[1] ??
+        entry.match(/<title>([\s\S]*?)<\/title>/)?.[1] ??
         '';
       const published =
         entry.match(/<published>([^<]+)<\/published>/)?.[1] ?? '';

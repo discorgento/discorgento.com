@@ -131,3 +131,10 @@ test('the snapshot is the episode catalog, newest first', () => {
   );
   assert.equal(videos[0]?.url, 'https://www.youtube.com/watch?v=AAAAAAAAAAA');
 });
+
+test('parseFeed reads a CDATA title verbatim', () => {
+  const [video] = parseFeed(
+    '<feed><entry><yt:videoId>abc123DEF45</yt:videoId><media:title><![CDATA[#010 · Tom & Jerry <3]]></media:title><published>2026-01-01T00:00:00+00:00</published></entry></feed>',
+  );
+  assert.equal(video?.title, '#010 · Tom & Jerry <3');
+});
