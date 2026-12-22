@@ -161,6 +161,9 @@ export const locales = {
     'podcast.channel': 'abrir canal no youtube',
     'podcast.spotifyChannel': 'abrir playlist no spotify',
     'podcast.spotifyEmbedTitle': 'discorgento no Spotify',
+    'podcast.spotifyLoad': 'carregar player do Spotify',
+    'podcast.spotifyNotice':
+      'Ao carregar, o Spotify grava os próprios cookies no seu navegador.',
     'podcast.empty': '// sem episódios por enquanto',
     'site.title': 'discorgento',
   },
@@ -326,6 +329,9 @@ export const locales = {
     'podcast.channel': 'open channel on youtube',
     'podcast.spotifyChannel': 'open playlist on spotify',
     'podcast.spotifyEmbedTitle': 'discorgento on Spotify',
+    'podcast.spotifyLoad': 'load the Spotify player',
+    'podcast.spotifyNotice':
+      'Once loaded, Spotify sets its own cookies in your browser.',
     'podcast.empty': '// no episodes yet',
     'site.title': 'discorgento',
   },
@@ -491,6 +497,9 @@ export const locales = {
     'podcast.channel': 'abrir canal en youtube',
     'podcast.spotifyChannel': 'abrir playlist en spotify',
     'podcast.spotifyEmbedTitle': 'discorgento en Spotify',
+    'podcast.spotifyLoad': 'cargar el reproductor de Spotify',
+    'podcast.spotifyNotice':
+      'Al cargarlo, Spotify guarda sus propias cookies en tu navegador.',
     'podcast.empty': '// todavía sin episodios',
     'site.title': 'discorgento',
   },

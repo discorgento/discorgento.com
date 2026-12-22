@@ -121,13 +121,23 @@ const podcastJsonLd = {
     <h2 class="eyebrow mb-5 sm:mb-6">
       <span class="text-brand-500">●</span> {t('podcast.spotify')}
     </h2>
-    <iframe
-      src="https://open.spotify.com/embed/playlist/4pU2Abae7J8vdY4yqPCXRc?utm_source=generator&theme=0"
-      class="min-h-[320px] w-full rounded-xl border border-border bg-surface sm:min-h-[380px]"
-      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-      loading="lazy"
-      title={t('podcast.spotifyEmbedTitle')}
-    ></iframe>
+    {/* Click to load: the embed sets third-party cookies as soon as it loads,
+        and this site asks before setting any. A <template> is inert, so
+        nothing is requested from Spotify until the button is pressed. */}
+    <div data-spotify class="flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-xl border border-border bg-surface p-6 text-center sm:min-h-[380px]">
+      <button type="button" data-spotify-load class="cursor-pointer rounded-lg bg-brand-500 px-5 py-3 font-semibold text-background transition hover:bg-brand-400">
+        {t('podcast.spotifyLoad')}
+      </button>
+      <p class="max-w-md text-sm text-muted">{t('podcast.spotifyNotice')}</p>
+      <template>
+        <iframe
+          src="https://open.spotify.com/embed/playlist/4pU2Abae7J8vdY4yqPCXRc?utm_source=generator&theme=0"
+          class="min-h-[320px] w-full rounded-xl border border-border bg-surface sm:min-h-[380px]"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          title={t('podcast.spotifyEmbedTitle')}
+        ></iframe>
+      </template>
+    </div>
   </section>
 
   <script>
@@ -149,6 +159,15 @@ const podcastJsonLd = {
       }
       if (none) none.hidden = !query || shown > 0;
     };
+
+    const spotify = document.querySelector('[data-spotify]');
+    spotify?.querySelector('[data-spotify-load]')?.addEventListener('click', () => {
+      const player = spotify.querySelector('template')?.content.querySelector('iframe');
+      if (!player) return;
+      const frame = document.importNode(player, true);
+      spotify.replaceWith(frame);
+      frame.focus();
+    });
 
     input?.addEventListener('input', filter);
     if (list) new MutationObserver(filter).observe(list, { childList: true, subtree: true });
