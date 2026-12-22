@@ -48,9 +48,12 @@ const podcastJsonLd = {
     {
       '@type': 'PodcastSeries',
       '@id': seriesId,
-      name: t('podcast.title'),
+      name: `${t('site.title')} ${t('podcast.title')}`,
       description: t('podcast.desc'),
       url: podcastUrl,
+      image: new URL('/img/og.jpg', site).href,
+      webFeed: new URL('/podcast.xml', site).href,
+      sameAs: [youtubeUrl, spotifyUrl],
       inLanguage: locale,
       publisher: { '@id': publisherId },
       episode: cards.map((c) => ({

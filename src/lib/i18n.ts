@@ -156,7 +156,7 @@ export const locales = {
     'podcast.metaTitle': 'Podcast de e-commerce e engenharia',
     'podcast.eyebrow': 'podcast · youtube · spotify',
     'podcast.desc':
-      'Episódios com convidados sobre tecnologia e e-commerce direto do YouTube, com link pra assistir.',
+      'Episódios com convidados sobre Magento, e-commerce e carreira em tecnologia, com vídeo, resumo, capítulos e transcrição.',
     'podcast.search': 'buscar episódio ou convidado',
     'podcast.noResults': 'nenhum episódio encontrado.',
     'podcast.latest': 'últimos episódios',
@@ -327,7 +327,7 @@ export const locales = {
     'podcast.metaTitle': 'Tech and e-commerce podcast',
     'podcast.eyebrow': 'podcast · youtube · spotify',
     'podcast.desc':
-      'Episodes with guests about tech and e-commerce, straight from YouTube, with a link to watch.',
+      'Guest episodes on Magento, e-commerce and tech careers, with video, summary, chapters and transcript.',
     'podcast.search': 'search episode or guest',
     'podcast.noResults': 'no episodes found.',
     'podcast.latest': 'latest episodes',
@@ -498,7 +498,7 @@ export const locales = {
     'podcast.metaTitle': 'Podcast de tecnología y e-commerce',
     'podcast.eyebrow': 'podcast · youtube · spotify',
     'podcast.desc':
-      'Episodios con invitados sobre tecnología y e-commerce, directo de YouTube, con enlace para ver.',
+      'Episodios con invitados sobre Magento, e-commerce y carrera en tecnología, con video, resumen, capítulos y transcripción.',
     'podcast.search': 'buscar episodio o invitado',
     'podcast.noResults': 'no se encontró ningún episodio.',
     'podcast.latest': 'últimos episodios',

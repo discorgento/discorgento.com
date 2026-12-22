@@ -84,7 +84,12 @@ const jsonLd = buildEpisodeJsonLd({
   title,
   description: note.data.description,
   chapters: data.chapters.map((c) => ({ start: c.start, title: c.title[l] })),
-  hosts: hosts.map((h) => ({ id: h.profile, name: h.name, role: h.role })),
+  hosts: hosts.map((h) => ({
+    id: h.profile,
+    name: h.name,
+    role: h.role,
+    sameAs: h.socials.map((social) => social.url),
+  })),
   guests: guests.map((g) => ({
     id: guestNodeId(site.href, g.slug),
     name: g.name,
