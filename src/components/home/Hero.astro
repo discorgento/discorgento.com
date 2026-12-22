@@ -25,7 +25,7 @@ const t = useTranslations(locale);
         {t('home.hero.ctaDiscord')} →
       </a>
     </div>
-    <DiscordStats server:defer locale={locale}>
+    <DiscordStats server:defer locale={locale} fallback={discord}>
       <DiscordStats slot="fallback" locale={locale} stats={discord} />
     </DiscordStats>
     </div>
