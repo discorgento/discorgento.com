@@ -16,7 +16,9 @@ const substackUrl = LINKS.substack;
 const twitterUrl = LINKS.twitter;
 ---
 
-<footer class="mt-12 border-t border-border bg-surface sm:mt-16">
+{/* overflow-x-clip lives here, on the full-width box: the wordmark's dust
+    canvas is wider than the word, and clipping any closer cuts the burst. */}
+<footer class="mt-12 overflow-x-clip border-t border-border bg-surface sm:mt-16">
   <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
     <div class="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
       <div class="max-w-xs">
