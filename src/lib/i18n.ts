@@ -409,7 +409,7 @@ export const locales = {
     'home.pullquote.src': 'discorgento, manifiesto',
     'home.hero.title': 'Tecnología y e‑commerce, en comunidad.',
     'home.hero.subtitle':
-      'Comunidad que nació en Magento y hoy habla de tecnología en general: PHP, JS, e-commerce, IA y lo que venga. Podcast, newsletter e intercambio de conocimiento todos los días.',
+      'Comunidad nacida en Magento que hoy habla de tecnología en general: PHP, JS, e-commerce, IA y lo que venga. Podcast, newsletter y conocimiento cada día.',
     'home.hero.ctaDiscord': 'Entrar al Discord',
     'home.stats.since': 'desde 2021',
     'home.ouija.eyebrow': 'proyecto de la comunidad',
