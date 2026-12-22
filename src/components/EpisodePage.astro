@@ -171,7 +171,7 @@ const sections = [
         chapter links, and the Clip urls in the JSON-LD) sets the start. */}
     <div
       id="player"
-      class="relative mt-8 aspect-video w-full overflow-hidden rounded-xl border border-border bg-black sm:mt-12"
+      class="relative mt-8 aspect-video w-full max-w-3xl overflow-hidden rounded-xl border border-border bg-black sm:mt-12"
       data-episode-player
       data-embed={embedUrl}
       data-title={`${t('episode.playerTitle')}: ${title}`}
@@ -186,7 +186,7 @@ const sections = [
           id={data.youtubeId}
           alt=""
           imgClass="h-full w-full object-cover"
-          sizes="(min-width: 1232px) 1184px, 94vw"
+          sizes="(min-width: 832px) 48rem, 94vw"
           width={1280}
           height={720}
           fetchpriority="high"
