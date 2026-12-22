@@ -10,10 +10,28 @@ if (!/^https?:\/\//.test(base)) {
 }
 
 const checks = [
-  { path: '/', status: 200, type: /text\/html/, body: /<title>/ },
+  {
+    path: '/',
+    status: 200,
+    type: /text\/html/,
+    body: /<title>/,
+    // The speculation rules only run when the page's own CSP allows them.
+    cspMeta: /script-src[^;]*'inline-speculation-rules'/,
+  },
   { path: '/en/', status: 200, type: /text\/html/ },
   { path: '/podcast/', status: 200, type: /text\/html/ },
-  { path: '/podcast.xml', status: 200, type: /xml/, body: /<item>/ },
+  {
+    path: '/podcast.xml',
+    status: 200,
+    type: /xml/,
+    body: /<item>/,
+    // Worker responses do not get public/_headers; the middleware adds these.
+    headers: {
+      'strict-transport-security': /max-age=\d+/,
+      'x-content-type-options': /^nosniff$/,
+      'referrer-policy': /./,
+    },
+  },
   {
     path: '/llms.txt',
     status: 200,
@@ -47,8 +65,26 @@ for (const check of checks) {
     ) {
       problems.push(`location ${res.headers.get('location')}`);
     }
-    if (check.body && !check.body.test(await res.text())) {
-      problems.push('body does not match');
+    for (const [name, pattern] of Object.entries(check.headers ?? {})) {
+      if (!pattern.test(res.headers.get(name) ?? '')) {
+        problems.push(
+          `header ${name} is ${res.headers.get(name) ?? 'missing'}`,
+        );
+      }
+    }
+    if (check.body || check.cspMeta) {
+      const text = await res.text();
+      if (check.body && !check.body.test(text)) {
+        problems.push('body does not match');
+      }
+      if (check.cspMeta) {
+        const meta =
+          /http-equiv="content-security-policy" content="([^"]*)"/i.exec(
+            text,
+          )?.[1];
+        if (!meta || !check.cspMeta.test(meta))
+          problems.push('CSP does not match');
+      }
     }
   } catch (error) {
     problems.push(error instanceof Error ? error.message : String(error));
