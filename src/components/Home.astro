@@ -39,12 +39,12 @@ const hosts = getTeam(locale);
 <div class="zine -mx-5 sm:-mx-6">
   <Hero locale={locale} discord={discord} />
   <Ouija locale={locale} />
+  <Contents locale={locale} epTag={epTag} />
   {latest && (
     <LatestEpisode server:defer locale={locale}>
       <LatestEpisode slot="fallback" locale={locale} video={latest} />
     </LatestEpisode>
   )}
-  <Contents locale={locale} epTag={epTag} />
   {videos.length > 0 && <EpisodesBand locale={locale} videos={videos} />}
   <PullQuote locale={locale} />
   <Team locale={locale} hosts={hosts} />
