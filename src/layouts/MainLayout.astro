@@ -129,7 +129,24 @@ const structuredData = {
     <script type="speculationrules" set:html={JSON.stringify({
       prefetch: [
         {
-          where: { href_matches: '/*' },
+          // Pages only. /discord is a redirect to another origin (a prefetch
+          // of it is thrown away), and the feed and llms files are Worker or
+          // plain-text endpoints nobody navigates to from a link.
+          where: {
+            and: [
+              { href_matches: '/*' },
+              {
+                not: {
+                  href_matches: [
+                    '/discord',
+                    '/podcast.xml',
+                    '/llms.txt',
+                    '/llms-full.txt',
+                  ],
+                },
+              },
+            ],
+          },
           eagerness: 'moderate',
         },
       ],

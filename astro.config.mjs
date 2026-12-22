@@ -60,8 +60,18 @@ export default defineConfig({
       // resource list replaces Astro's defaults, so 'self' has to be repeated.
       // Astro still appends its own hashes to the directive (there is no
       // 'unsafe-inline' here), so the bundled and inline scripts keep working.
+      //
+      // 'inline-speculation-rules' lets the <script type="speculationrules"> in
+      // MainLayout run. Astro does not hash a hand-written block like that one,
+      // so without the keyword Chrome blocked it on every page and the prefetch
+      // never happened. The keyword allows speculation rules only, not inline
+      // scripts in general.
       scriptDirective: {
-        resources: ["'self'", 'https://www.googletagmanager.com'],
+        resources: [
+          "'self'",
+          "'inline-speculation-rules'",
+          'https://www.googletagmanager.com',
+        ],
       },
       styleDirective: {
         // The site ships static inline style attributes (e.g. `--i` on the logo
