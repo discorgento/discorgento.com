@@ -102,7 +102,16 @@ const transcriptForeign = transcriptLang !== l;
 const linkClass =
   'text-brand-400 underline underline-offset-4 transition hover:text-brand-300';
 const h2Class =
-  'font-display text-2xl font-black tracking-tight text-on-background';
+  'scroll-mt-24 font-display text-2xl font-black tracking-tight text-on-background';
+const actionClass =
+  'cursor-pointer rounded-lg border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-muted transition hover:border-brand-500 hover:text-brand-400';
+const sections = [
+  data.chapters.length > 0 && ['chapters', t('episode.chapters')],
+  ['summary', t('episode.summary')],
+  ['key-points', t('episode.keyPoints')],
+  ['faq', t('episode.faq')],
+  ['transcript', t('episode.transcript')],
+].filter((section): section is [string, string] => Boolean(section));
 ---
 
 <MainLayout
@@ -190,7 +199,7 @@ const h2Class =
         href={watchUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="rounded-lg border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-muted transition hover:border-brand-500 hover:text-brand-400"
+        class={actionClass}
       >
         {t('episode.watchYoutube')} ↗
       </a>
@@ -198,14 +207,95 @@ const h2Class =
         href={LINKS.spotify}
         target="_blank"
         rel="noopener noreferrer"
-        class="rounded-lg border border-border px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-muted transition hover:border-brand-500 hover:text-brand-400"
+        class={actionClass}
       >
         {t('episode.listenSpotify')} ↗
       </a>
+      {/* Hidden until the script knows the browser can share or copy. */}
+      <button
+        type="button"
+        class={actionClass}
+        data-share
+        data-copied={t('episode.linkCopied')}
+        hidden
+      >
+        {t('episode.share')}
+      </button>
+      <span class="self-center font-mono text-xs text-muted" role="status" data-share-status></span>
     </div>
 
+    <nav aria-label={t('episode.sections')} class="mt-6 border-t border-border pt-4">
+      <ul class="flex flex-wrap gap-x-5 font-mono text-xs uppercase tracking-wider">
+        {sections.map(([id, label]) => (
+          <li>
+            <a href={`#${id}`} class="inline-block py-2 text-brand-400 transition hover:text-brand-300">
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
     <div class="grid gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14">
-      <div class="max-w-2xl space-y-10 sm:space-y-12">
+      <aside class="space-y-10 lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1 lg:self-start">
+        {data.chapters.length > 0 && (
+          <section aria-labelledby="chapters">
+            <h2 id="chapters" class="eyebrow scroll-mt-24">
+              <span class="text-brand-500">●</span> {t('episode.chapters')}
+            </h2>
+            <ol class="mt-4 border-t border-border">
+              {data.chapters.map((chapter) => (
+                <li class="border-b border-border">
+                  <a
+                    href={`?t=${chapter.start}`}
+                    data-seek={chapter.start}
+                    class="flex gap-3 py-2.5 text-sm transition hover:text-brand-400"
+                  >
+                    <span class="w-14 shrink-0 font-mono text-xs leading-5 text-brand-400">{clock(chapter.start)}</span>
+                    <span class="leading-5 text-on-background/85">{chapter.title[l]}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {(hosts.length > 0 || guests.length > 0) && (
+          <section aria-labelledby="people">
+            <h2 id="people" class="eyebrow">
+              <span class="text-brand-500">●</span> {t('episode.people')}
+            </h2>
+            <ul class="mt-4 space-y-4">
+              {guests.map((guest) => (
+                <li>
+                  <p class="font-semibold text-on-background">{guest.name}</p>
+                  <p class="font-mono text-xs uppercase tracking-wider text-muted">
+                    {t('episode.guest')}{guest.role ? ` · ${guest.role}` : ''}
+                  </p>
+                  {guest.sameAs.map((url) => (
+                    <a href={url} target="_blank" rel="noopener noreferrer" class={`text-xs ${linkClass}`}>
+                      {new URL(url).hostname.replace(/^www\./, '')} ↗
+                    </a>
+                  ))}
+                </li>
+              ))}
+              {hosts.map((host) => (
+                <li>
+                  <p class="font-semibold text-on-background">{host.name}</p>
+                  <p class="font-mono text-xs uppercase tracking-wider text-muted">
+                    {t('episode.host')}
+                    {/* Skip a role that only repeats the label ("host · Host"). */}
+                    {host.role.toLowerCase() !== t('episode.host').toLowerCase() &&
+                      ` · ${host.role}`}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </aside>
+
+      <div class="max-w-2xl space-y-10 sm:space-y-12 lg:col-start-1 lg:row-start-1">
         <section aria-labelledby="summary">
           <h2 id="summary" class={h2Class}>{t('episode.summary')}</h2>
           <div class="mt-4 space-y-4 leading-relaxed text-on-background/85 [&_strong]:font-semibold [&_strong]:text-on-background">
@@ -264,64 +354,6 @@ const h2Class =
           </details>
         </section>
       </div>
-
-      <aside class="space-y-10 lg:sticky lg:top-20 lg:self-start">
-        {data.chapters.length > 0 && (
-          <section aria-labelledby="chapters">
-            <h2 id="chapters" class="eyebrow">
-              <span class="text-brand-500">●</span> {t('episode.chapters')}
-            </h2>
-            <ol class="mt-4 border-t border-border">
-              {data.chapters.map((chapter) => (
-                <li class="border-b border-border">
-                  <a
-                    href={`?t=${chapter.start}`}
-                    data-seek={chapter.start}
-                    class="flex gap-3 py-2.5 text-sm transition hover:text-brand-400"
-                  >
-                    <span class="w-14 shrink-0 font-mono text-xs leading-5 text-brand-400">{clock(chapter.start)}</span>
-                    <span class="leading-5 text-on-background/85">{chapter.title[l]}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        {(hosts.length > 0 || guests.length > 0) && (
-          <section aria-labelledby="people">
-            <h2 id="people" class="eyebrow">
-              <span class="text-brand-500">●</span> {t('episode.people')}
-            </h2>
-            <ul class="mt-4 space-y-4">
-              {guests.map((guest) => (
-                <li>
-                  <p class="font-semibold text-on-background">{guest.name}</p>
-                  <p class="font-mono text-xs uppercase tracking-wider text-muted">
-                    {t('episode.guest')}{guest.role ? ` · ${guest.role}` : ''}
-                  </p>
-                  {guest.sameAs.map((url) => (
-                    <a href={url} target="_blank" rel="noopener noreferrer" class={`text-xs ${linkClass}`}>
-                      {new URL(url).hostname.replace(/^www\./, '')} ↗
-                    </a>
-                  ))}
-                </li>
-              ))}
-              {hosts.map((host) => (
-                <li>
-                  <p class="font-semibold text-on-background">{host.name}</p>
-                  <p class="font-mono text-xs uppercase tracking-wider text-muted">
-                    {t('episode.host')}
-                    {/* Skip a role that only repeats the label ("host · Host"). */}
-                    {host.role.toLowerCase() !== t('episode.host').toLowerCase() &&
-                      ` · ${host.role}`}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </aside>
     </div>
   </article>
 
@@ -400,6 +432,31 @@ const h2Class =
   // link from someone who already consented, which opens at that moment.
   if (start > 0 && document.documentElement.dataset.consent === 'granted') {
     play(start, false);
+  }
+
+  // Share: the system sheet where there is one, the clipboard otherwise. The
+  // link keeps the chapter the visitor jumped to.
+  const share = document.querySelector<HTMLButtonElement>('[data-share]');
+  const status = document.querySelector<HTMLElement>('[data-share-status]');
+  if (share && (typeof navigator.share === 'function' || navigator.clipboard)) {
+    share.hidden = false;
+    share.addEventListener('click', async () => {
+      const url = new URL(
+        document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ??
+          window.location.href,
+      );
+      if (start > 0) url.searchParams.set('t', String(start));
+      try {
+        if (typeof navigator.share === 'function') {
+          await navigator.share({ title: document.title, url: url.href });
+          return;
+        }
+        await navigator.clipboard.writeText(url.href);
+        if (status) status.textContent = share.dataset.copied ?? '';
+      } catch {
+        // Closing the share sheet rejects too: nothing to report.
+      }
+    });
   }
 
   document.addEventListener('click', (event) => {
