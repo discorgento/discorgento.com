@@ -35,7 +35,7 @@ const [latestPost] = await getLatestSubstackPosts(1);
     <span class="tag">{t('home.newsletter.tag')}</span>
     {latestPost && <span class="date">{formatEpDate(latestPost.published, locale)}</span>}
   </p>
-  <h3>{latestPost ? latestPost.title : t('home.newsletter.empty')}</h3>
+  <h2>{latestPost ? latestPost.title : t('home.newsletter.empty')}</h2>
   <p class="go">
     {latestPost ? `${t('home.newsletter.read')} →` : t('home.sign.substack')}
   </p>

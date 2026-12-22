@@ -394,7 +394,7 @@ body::after {
   color: #fff;
   padding: 0.15rem 0.55rem;
 }
-.zine .edition h3 {
+.zine .edition h2 {
   margin-top: 1rem;
   font-weight: 600;
   font-size: clamp(1.15rem, 2.2vw, 1.5rem);
