@@ -709,3 +709,31 @@ test('parseFeed treats a missing byline or date as empty, not as an error', () =
     creator: '',
   });
 });
+
+test('POST /run asks for the token once RUN_TOKEN is configured', async () => {
+  const stub = stubFetch();
+  const { env: bindings } = env();
+  bindings.RUN_TOKEN = 's3cret';
+  const run = (headers = {}) =>
+    worker.fetch(
+      new Request('https://announcer.test/run', { method: 'POST', headers }),
+      bindings,
+    );
+
+  assert.equal((await run()).status, 401);
+  assert.equal((await run({ authorization: 'Bearer nope' })).status, 401);
+  assert.equal(stub.webhookCalls().length, 0);
+
+  assert.equal((await run({ authorization: 'Bearer s3cret' })).status, 200);
+  assert.equal(stub.webhookCalls().length, 1);
+});
+
+test('POST /run stays open while RUN_TOKEN is not set', async () => {
+  stubFetch();
+  const { env: bindings } = env();
+  const response = await worker.fetch(
+    new Request('https://announcer.test/run', { method: 'POST' }),
+    bindings,
+  );
+  assert.equal(response.status, 200);
+});

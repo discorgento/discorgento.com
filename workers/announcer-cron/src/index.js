@@ -304,6 +304,16 @@ export default {
     // (the state decides what is new) and rate-limited to one pass per
     // RUN_COOLDOWN_MS so it cannot be used to hammer the feed.
     if (request.method === 'POST' && new URL(request.url).pathname === '/run') {
+      // Optional: with RUN_TOKEN set (`wrangler secret put RUN_TOKEN`), the
+      // caller must send `Authorization: Bearer <token>`. Left unset, the
+      // endpoint behaves as before, so deploying this changes nothing until a
+      // token is configured.
+      if (
+        env.RUN_TOKEN &&
+        request.headers.get('authorization') !== `Bearer ${env.RUN_TOKEN}`
+      ) {
+        return Response.json({ result: 'unauthorized' }, { status: 401 });
+      }
       const last = await state.tick();
       if (last && Date.now() - Date.parse(last.at) < RUN_COOLDOWN_MS) {
         return Response.json(
@@ -370,6 +380,7 @@ export default {
 /**
  * @typedef {object} Env
  * @property {string} DISCORD_WEBHOOK_URL Discord channel webhook (secret).
+ * @property {string} [RUN_TOKEN] When set, POST /run requires it as a bearer token.
  * @property {DurableObjectNamespace} STATE Announcement state.
  * @property {{id: string, tag: string, timestamp: string}} [CF_VERSION_METADATA]
  *   Set by the `version_metadata` binding: which build is deployed.
