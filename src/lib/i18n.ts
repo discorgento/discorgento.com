@@ -62,8 +62,7 @@ export const locales = {
     'home.feature.substack.desc':
       'Newsletter no seu e-mail com bastidores, links e novidades selecionadas da discorgento.',
     'home.pullquote':
-      'Comunidade que nasceu no Magento e hoje fala de tecnologia em geral: PHP, JS, e-commerce, IA e o que vier.',
-    'home.pullquote.src': 'discorgento, manifesto',
+      'Aqui ninguém precisa saber tudo. Um pergunta, outro já passou por aquilo, e todo mundo sai sabendo mais.',
     'home.hero.title': 'Tecnologia e e‑commerce, em comunidade.',
     'home.hero.subtitle':
       'Comunidade que nasceu no Magento e hoje fala de tecnologia em geral: PHP, JS, e-commerce, IA e o que vier. Podcast, newsletter e troca de conhecimento todo dia.',
@@ -233,8 +232,7 @@ export const locales = {
     'home.feature.substack.desc':
       'A newsletter in your inbox with behind-the-scenes notes, links and hand-picked updates from discorgento.',
     'home.pullquote':
-      'A community born in Magento that now talks about tech in general: PHP, JS, e-commerce, AI and whatever comes next.',
-    'home.pullquote.src': 'discorgento, manifesto',
+      'Nobody here needs to know everything. One person asks, another has been through it, and everyone leaves knowing more.',
     'home.hero.title': 'Tech and e‑commerce, as a community.',
     'home.hero.subtitle':
       'A community born in Magento that now talks about tech in general: PHP, JS, e-commerce, AI and whatever comes next. Podcast, newsletter and daily knowledge sharing.',
@@ -405,8 +403,7 @@ export const locales = {
     'home.feature.substack.desc':
       'Newsletter en tu correo con bastidores, enlaces y novedades seleccionadas de discorgento.',
     'home.pullquote':
-      'Comunidad que nació en Magento y hoy habla de tecnología en general: PHP, JS, e-commerce, IA y lo que venga.',
-    'home.pullquote.src': 'discorgento, manifiesto',
+      'Aquí nadie necesita saberlo todo. Uno pregunta, otro ya pasó por eso, y todos salen sabiendo más.',
     'home.hero.title': 'Tecnología y e‑commerce, en comunidad.',
     'home.hero.subtitle':
       'Comunidad nacida en Magento que hoy habla de tecnología en general: PHP, JS, e-commerce, IA y lo que venga. Podcast, newsletter y conocimiento cada día.',
