@@ -185,10 +185,12 @@ const privacyHref = getRelativeLocaleUrl(locale, '/privacidade');
     );
   }
 
-  function show(): void {
+  // Focus moves only when the visitor asked for the banner: on a first visit it
+  // would pull keyboard and screen reader users away from the page.
+  function show(focus = false): void {
     if (!banner) return;
     banner.hidden = false;
-    banner.focus();
+    if (focus) banner.focus();
   }
 
   function hide(): void {
@@ -228,7 +230,7 @@ const privacyHref = getRelativeLocaleUrl(locale, '/privacidade');
     const target = event.target as HTMLElement;
     if (target.closest('[data-consent-settings]')) {
       event.preventDefault();
-      show();
+      show(true);
     }
   });
 </script>
