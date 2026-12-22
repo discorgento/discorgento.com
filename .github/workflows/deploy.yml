@@ -26,6 +26,9 @@ jobs:
       # develop builds for the staging Worker: the mode is recorded in the build
       # output and picks the Worker name in cloudflare.config.ts.
       - run: npm run build -- --mode ${{ github.ref == 'refs/heads/develop' && 'staging' || 'production' }}
+      # Every inline script must be covered by the page's own CSP; a miss is
+      # silent in the build and only shows up as a console error in browsers.
+      - run: npm run verify
       # The deploy jobs ship this exact build instead of rebuilding: the output
       # bakes in the feeds fetched at build time, so a second build could deploy
       # something other than what passed the gates above. The output lives in a
@@ -67,6 +70,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_SEND_TELEMETRY: "false"
+      # The deploy "succeeding" says nothing about the site answering. A short
+      # wait lets the new version reach the edge before it is asked.
+      - name: Smoke test
+        run: sleep 15 && npm run smoke -- https://discorgento.com
 
   deploy-staging:
     name: Deploy to Cloudflare Workers (staging)
@@ -92,3 +99,5 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_SEND_TELEMETRY: "false"
+      - name: Smoke test
+        run: sleep 15 && npm run smoke -- https://staging.jonatanaxe.workers.dev
