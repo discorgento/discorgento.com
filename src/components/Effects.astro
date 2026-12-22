@@ -18,11 +18,12 @@
     mix-blend-mode: screen;
   }
 
-  /* A light that follows the cursor inside cards. */
+  /* A light that follows the cursor inside cards. Only on boxes with their own
+     border: on a bare wrapper the glow ends in a hard straight edge. */
   .toc a,
   .hosts a,
   .edition,
-  main article {
+  .glow-card {
     --glow: 234 106 58;
   }
   .ouija {
@@ -33,7 +34,7 @@
   .toc a:hover,
   .hosts a:hover,
   .edition:hover,
-  main article:hover {
+  .glow-card:hover {
     background-image: radial-gradient(
       18rem circle at var(--mx, 50%) var(--my, 50%),
       rgb(var(--glow) / 0.18),
@@ -105,7 +106,7 @@
 
 <script>
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const CARDS = '.toc a, .hosts a, .edition, .ouija, main article';
+  const CARDS = '.toc a, .hosts a, .edition, .ouija, .glow-card';
 
   // Delegated, so cards that arrive later with a server island work too.
   document.addEventListener(
