@@ -2,28 +2,17 @@
 # IA crawlers liberados explicitamente — o padrão do Cloudflare é bloquear IA,
 # então manter os Allow abaixo é o que garante indexação pelos crawlers de IA.
 
+# Content-Signal: how the content may be used (contentsignals.org). Search
+# results, AI answers and model training are all welcome.
 User-agent: GPTBot
-Allow: /
-
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
 User-agent: ClaudeBot
-Allow: /
-
 User-agent: Claude-SearchBot
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
 User-agent: Google-Extended
-Allow: /
-
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: https://discorgento.com/sitemap-index.xml
