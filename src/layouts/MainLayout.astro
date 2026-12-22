@@ -16,6 +16,10 @@ import TabBar from '~/components/TabBar.astro';
 import { LOCALES, type Locale, stripLocale, useTranslations } from '~/lib/i18n';
 import { LINKS } from '~/lib/links';
 
+/** JSON for a <script>: `<` escaped, so a value can never close the tag. */
+const jsonForScript = (value: unknown) =>
+  JSON.stringify(value).replaceAll('<', '\\u003c');
+
 const PRELOAD_FONTS = [frauncesUrl, interUrl, monoUrl, brandUrl];
 
 interface Props {
@@ -129,7 +133,24 @@ const structuredData = {
     <script type="speculationrules" set:html={JSON.stringify({
       prefetch: [
         {
-          where: { href_matches: '/*' },
+          // Pages only. /discord is a redirect to another origin (a prefetch
+          // of it is thrown away), and the feed and llms files are Worker or
+          // plain-text endpoints nobody navigates to from a link.
+          where: {
+            and: [
+              { href_matches: '/*' },
+              {
+                not: {
+                  href_matches: [
+                    '/discord',
+                    '/podcast.xml',
+                    '/llms.txt',
+                    '/llms-full.txt',
+                  ],
+                },
+              },
+            ],
+          },
           eagerness: 'moderate',
         },
       ],
@@ -191,8 +212,8 @@ const structuredData = {
     <meta name="twitter:description" content={pageDescription} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
-    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script type="application/ld+json" set:html={jsonForScript(structuredData)} />
+    {jsonLd && <script type="application/ld+json" set:html={jsonForScript(jsonLd)} />}
   </head>
   <body class="flex min-h-screen flex-col bg-background text-on-background antialiased">
     <div class="read-progress" aria-hidden="true"><span></span></div>

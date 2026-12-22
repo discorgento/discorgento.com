@@ -36,8 +36,35 @@ const WEBHOOK_ATTEMPTS = 3;
 const ALERT_AFTER_FAILURES = 36;
 // Minimum gap between two passes started through POST /run.
 const RUN_COOLDOWN_MS = 30_000;
+// How long one pass may hold the lease. A pass is bounded (feed retries, the
+// archive read and three webhook attempts stay well under two minutes), so five
+// is generous, and still shorter than the cron period: a pass that died without
+// releasing cannot block the next tick.
+const PASS_LEASE_MS = 5 * 60_000;
 
 export class AnnouncerState extends DurableObject {
+  /**
+   * Take the right to run an announcing pass. The decision runs inside the
+   * object, where storage calls are serialized, so two passes that start at the
+   * same time (a cron tick and a `POST /run`, or two `POST /run`) cannot both
+   * read "nothing announced yet" and post the same edition twice with an
+   * `@everyone`. The lease expires on its own, so a crashed pass never blocks
+   * the next tick.
+   * @param {number} [now]
+   * @returns {Promise<boolean>} whether this caller now owns the pass.
+   */
+  async claim(now = Date.now()) {
+    const lease = await this.ctx.storage.get('lease');
+    if (typeof lease === 'number' && now - lease < PASS_LEASE_MS) return false;
+    await this.ctx.storage.put('lease', now);
+    return true;
+  }
+
+  /** Give the pass back, so the next one need not wait for the lease to expire. */
+  async release() {
+    await this.ctx.storage.delete('lease');
+  }
+
   /** @returns {Promise<{announced: string, announcedAt: string} | null>} */
   async read() {
     return (await this.ctx.storage.get('announced')) ?? null;
@@ -221,6 +248,14 @@ async function announce(env) {
 async function runPass(env, trigger) {
   const state = env.STATE.get(env.STATE.idFromName(STATE_NAME));
   const at = new Date().toISOString();
+
+  // Another pass is running: leave it alone. Not recorded as a tick, so the
+  // status endpoint keeps showing what the running pass last did.
+  if (!(await state.claim())) {
+    console.warn(`[announcer] a pass is already running, ${trigger} skipped`);
+    return { trigger, at, result: 'busy', source: null, announced: [] };
+  }
+
   try {
     const outcome = await announce(env);
     await state.setTick({ at, trigger, ...outcome });
@@ -235,6 +270,8 @@ async function runPass(env, trigger) {
       error: error instanceof Error ? error.message : String(error),
     });
     throw error;
+  } finally {
+    await state.release();
   }
 }
 
@@ -267,6 +304,16 @@ export default {
     // (the state decides what is new) and rate-limited to one pass per
     // RUN_COOLDOWN_MS so it cannot be used to hammer the feed.
     if (request.method === 'POST' && new URL(request.url).pathname === '/run') {
+      // Optional: with RUN_TOKEN set (`wrangler secret put RUN_TOKEN`), the
+      // caller must send `Authorization: Bearer <token>`. Left unset, the
+      // endpoint behaves as before, so deploying this changes nothing until a
+      // token is configured.
+      if (
+        env.RUN_TOKEN &&
+        request.headers.get('authorization') !== `Bearer ${env.RUN_TOKEN}`
+      ) {
+        return Response.json({ result: 'unauthorized' }, { status: 401 });
+      }
       const last = await state.tick();
       if (last && Date.now() - Date.parse(last.at) < RUN_COOLDOWN_MS) {
         return Response.json(
@@ -275,7 +322,10 @@ export default {
         );
       }
       try {
-        return Response.json(await runPass(env, 'manual'));
+        const outcome = await runPass(env, 'manual');
+        return Response.json(outcome, {
+          status: outcome.result === 'busy' ? 409 : 200,
+        });
       } catch (error) {
         return Response.json(
           {
@@ -312,7 +362,7 @@ export default {
 
 /**
  * @typedef {object} Outcome
- * @property {'announced' | 'nothing-new' | 'rate-limited' | 'unavailable' | 'empty'} result
+ * @property {'announced' | 'nothing-new' | 'rate-limited' | 'unavailable' | 'empty' | 'busy'} result
  * @property {'rss' | 'archive' | null} source Which read answered.
  * @property {string[]} announced URLs posted in this pass.
  */
@@ -330,6 +380,7 @@ export default {
 /**
  * @typedef {object} Env
  * @property {string} DISCORD_WEBHOOK_URL Discord channel webhook (secret).
+ * @property {string} [RUN_TOKEN] When set, POST /run requires it as a bearer token.
  * @property {DurableObjectNamespace} STATE Announcement state.
  * @property {{id: string, tag: string, timestamp: string}} [CF_VERSION_METADATA]
  *   Set by the `version_metadata` binding: which build is deployed.

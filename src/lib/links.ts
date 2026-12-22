@@ -1,6 +1,10 @@
 // The site's outbound profile links, in one place so the navbar, footer, home
 // sections and JSON-LD cannot drift apart.
 
+/** The community invite. `discord.ts` reads the member counts from it and
+    `public/_redirects` sends /discord to it; a test keeps the two equal. */
+export const DISCORD_INVITE_CODE = 'amfwybm3yj';
+
 export const LINKS = {
   youtube: 'https://www.youtube.com/@discorgento',
   /** Curated playlist: what the UI links to and embeds. */

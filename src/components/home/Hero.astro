@@ -25,7 +25,7 @@ const t = useTranslations(locale);
         {t('home.hero.ctaDiscord')} →
       </a>
     </div>
-    <DiscordStats server:defer locale={locale}>
+    <DiscordStats server:defer locale={locale} fallback={discord}>
       <DiscordStats slot="fallback" locale={locale} stats={discord} />
     </DiscordStats>
     </div>
@@ -36,7 +36,7 @@ const t = useTranslations(locale);
       <LatestEdition server:defer locale={locale}>
         <a href={LINKS.substack} target="_blank" rel="noopener noreferrer" class="edition" slot="fallback">
           <p class="meta"><span class="tag">{t('home.newsletter.tag')}</span></p>
-          <h3>{t('home.newsletter.empty')}</h3>
+          <h2>{t('home.newsletter.empty')}</h2>
           <p class="go">{t('home.sign.substack')}</p>
         </a>
       </LatestEdition>

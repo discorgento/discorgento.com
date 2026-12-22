@@ -86,7 +86,13 @@ export function thumbCache() {
          /_astro — and the reason those get max-age=31536000 while these images
          shipped max-age=0. */
       const version = createHash('sha256');
-      for (const file of readdirSync(dir).sort()) {
+      let files = [];
+      try {
+        files = readdirSync(dir).sort();
+      } catch {
+        // Same "no cache directory yet" case as above: hash nothing.
+      }
+      for (const file of files) {
         version.update(file).update(readFileSync(resolve(dir, file)));
       }
 

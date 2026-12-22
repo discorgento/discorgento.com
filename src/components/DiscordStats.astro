@@ -8,9 +8,11 @@ import { intlLocale, useTranslations } from '~/lib/i18n';
 interface Props {
   locale: string;
   stats?: DiscordStatsData | null;
+  /** Build-time numbers the island keeps when the live fetch fails. */
+  fallback?: DiscordStatsData | null;
 }
 
-const { locale } = Astro.props;
+const { locale, fallback } = Astro.props;
 const t = useTranslations(locale);
 // 1.234 in pt-BR/es, 1,234 in en — the raw number reads as a typo past 999.
 const formatCount = new Intl.NumberFormat(intlLocale(locale)).format;
@@ -26,7 +28,9 @@ const formatCount = new Intl.NumberFormat(intlLocale(locale)).format;
  *    see a count instead of a blank line.
  */
 const stats =
-  Astro.props.stats !== undefined ? Astro.props.stats : await getDiscordStats();
+  Astro.props.stats !== undefined
+    ? Astro.props.stats
+    : ((await getDiscordStats()) ?? fallback);
 
 if (Astro.props.stats === undefined) {
   /* Deliberate no-store, matching the other islands: per-view data, not a

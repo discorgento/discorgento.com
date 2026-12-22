@@ -6,9 +6,9 @@
 // shared with youtube.ts and substack.ts so the three cannot drift apart.
 
 import { fetchWithRetry } from '~/lib/fetch';
+import { DISCORD_INVITE_CODE } from '~/lib/links';
 
-const INVITE_CODE = 'amfwybm3yj'; // resolved from discorgento.com/discord → discord.gg/amfwybm3yj
-const API_URL = `https://discord.com/api/v10/invites/${INVITE_CODE}?with_counts=true`;
+const API_URL = `https://discord.com/api/v10/invites/${DISCORD_INVITE_CODE}?with_counts=true`;
 
 export interface DiscordStats {
   guild: string;

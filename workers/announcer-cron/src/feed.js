@@ -3,11 +3,11 @@
 // src/lib/substack.ts stays the source of truth for the pages (it also decodes
 // the teaser HTML for the LatestEdition island). This one is deliberately
 // smaller: an announcement only needs the url, the byline and the publication
-// date, so nothing here touches the teaser. The text extraction below is a copy
-// of `xmlText`/`decodeXmlEntities` from src/lib/xml.ts — the Worker is bundled
-// on its own, with no `~/` alias — and test/announcer-cron.test.mjs pins the
-// shared fields against the site parser on the same feed, so the two cannot
-// quietly disagree about which post is which.
+// date, so nothing here touches the teaser. The text extraction is the site's
+// own `xmlText` (src/lib/xml.ts), imported by relative path because the Worker
+// is bundled on its own, with no `~/` alias. test/announcer-cron.test.mjs still
+// pins the shared fields against the site parser on the same feed, so the two
+// cannot quietly disagree about which post is which.
 //
 // The other thing this file has to get right is telling the ways a read can
 // fail apart. Substack answers 429 to this Worker's scheduled-egress in long
@@ -16,6 +16,13 @@
 // counted as one. `readFeed` reports the reason instead of collapsing every
 // failure into null, which is what let a throttle page the channel about a feed
 // that was answering fine.
+
+// Bundled together with this file by wrangler (esbuild reads the .ts), so the
+// Worker and the site decode the feed text with the very same code.
+import { xmlText } from '../../../src/lib/xml.ts';
+
+/** A missing element is an empty string, not an error. */
+const field = (raw) => xmlText(raw ?? '');
 
 const FEED_URL = 'https://discorgento.substack.com/feed';
 // The same publication as JSON. A different URL from the feed, so when the RSS
@@ -60,42 +67,6 @@ export const RETRY = {
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
-const NAMED = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-};
-
-/** Decode predefined entities and numeric refs in one pass (see xml.ts). */
-function decodeXmlEntities(value) {
-  return value.replace(
-    /&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g,
-    (match, entity) => {
-      if (entity[0] !== '#') return NAMED[entity] ?? match;
-      const code =
-        entity[1] === 'x'
-          ? Number.parseInt(entity.slice(2), 16)
-          : Number.parseInt(entity.slice(1), 10);
-      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
-    },
-  );
-}
-
-/** CDATA is taken verbatim; everything outside it is entity-decoded. */
-function xmlText(raw = '') {
-  return raw
-    .split(/(<!\[CDATA\[[\s\S]*?\]\]>)/)
-    .map((part) =>
-      part.startsWith('<![CDATA[')
-        ? part.slice(9, -3)
-        : decodeXmlEntities(part),
-    )
-    .join('')
-    .trim();
-}
-
 /**
  * Parse the `<item>` entries. Posts without a title or a link are skipped, the
  * same rule the site parser applies.
@@ -106,12 +77,10 @@ export function parseFeed(text) {
     .split('<item>')
     .slice(1)
     .map((entry) => {
-      const title = xmlText(entry.match(/<title>([\s\S]*?)<\/title>/)?.[1]);
-      const url = xmlText(entry.match(/<link>([^<]+)<\/link>/)?.[1]);
-      const published = xmlText(
-        entry.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1],
-      );
-      const creator = xmlText(
+      const title = field(entry.match(/<title>([\s\S]*?)<\/title>/)?.[1]);
+      const url = field(entry.match(/<link>([^<]+)<\/link>/)?.[1]);
+      const published = field(entry.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1]);
+      const creator = field(
         entry.match(/<dc:creator>([\s\S]*?)<\/dc:creator>/)?.[1],
       );
       if (!title || !url) return null;

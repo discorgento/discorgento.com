@@ -37,7 +37,11 @@ export const GET: APIRoute = async () => {
         ? `#${card.number} · ${card.title}`
         : card.title;
       const link = card.external ? card.href : `${SITE}${card.href}`;
-      const pubDate = new Date(video.published).toUTCString();
+      const published = new Date(video.published);
+      // `Invalid Date` is not a valid RFC 822 date: leave the element out.
+      const pubDate = Number.isNaN(published.getTime())
+        ? ''
+        : `      <pubDate>${published.toUTCString()}</pubDate>`;
       return [
         '    <item>',
         `      <title>${escapeXml(title)}</title>`,
@@ -45,11 +49,13 @@ export const GET: APIRoute = async () => {
         // The guid stays the YouTube URL it has always been: changing it would
         // make every reader re-announce the whole archive as new items.
         `      <guid isPermaLink="true">${escapeXml(video.url)}</guid>`,
-        `      <pubDate>${pubDate}</pubDate>`,
+        pubDate,
         `      <description>${escapeXml(title)}</description>`,
-        `      <media:thumbnail url="https://i.ytimg.com/vi/${video.id}/mqdefault.jpg" />`,
+        `      <media:thumbnail url="https://i.ytimg.com/vi/${escapeXml(video.id)}/mqdefault.jpg" />`,
         '    </item>',
-      ].join('\n');
+      ]
+        .filter(Boolean)
+        .join('\n');
     })
     .join('\n');
 

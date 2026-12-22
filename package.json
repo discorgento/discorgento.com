@@ -20,7 +20,9 @@
     "typecheck": "astro check",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "test": "node --import ./test/setup.mjs --test 'test/**/*.test.mjs'"
+    "test": "node --import ./test/setup.mjs --test 'test/**/*.test.mjs'",
+    "verify": "node scripts/verify-build.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.1",

@@ -16,7 +16,6 @@
     margin-top: 3.5rem;
     /* Room for the descender, which hangs below the tight line box. */
     padding-bottom: 0.12em;
-    overflow-x: clip;
     text-align: center;
     user-select: none;
     /* Same face and tracking as the lockup, so it reads as the logo. */
@@ -26,6 +25,12 @@
     letter-spacing: -0.07em;
     font-size: clamp(2.5rem, 12.5vw, 10.5rem);
     color: color-mix(in srgb, var(--color-on-background) 6%, transparent);
+  }
+  /* Phones: fill the row, so the dots have room to draw each letter. */
+  @media (max-width: 639px) {
+    .wordmark {
+      font-size: 14.1vw;
+    }
   }
   .word {
     position: relative;
@@ -48,6 +53,9 @@
   import { ParticleCloud } from '~/lib/dust';
 
   const PAD = 80;
+  /* The largest font size the wordmark reaches (10.5rem). The dots are always
+     laid out at this size and scaled down, so a phone shows the desktop art. */
+  const DESIGN_SIZE = 168;
   const word = document.querySelector<HTMLElement>('.wordmark .word');
   const canvas = word?.querySelector('canvas');
   const ctx = canvas?.getContext('2d');
@@ -61,6 +69,8 @@
     let width = 0;
     let height = 0;
     let dpr = 1;
+    // Screen pixels per design pixel.
+    let scale = 1;
 
     const paint = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -71,19 +81,21 @@
     /* Draws the word off screen and samples it into particles. The plain text
        stays visible if this cannot run. */
     const build = () => {
-      const w = word.offsetWidth;
-      const h = word.offsetHeight;
+      const style = getComputedStyle(word);
+      scale = Math.min(1, parseFloat(style.fontSize) / DESIGN_SIZE);
+      const w = Math.round(word.offsetWidth / scale);
+      const h = Math.round(word.offsetHeight / scale);
       const source = document.createElement('canvas');
       source.width = w;
       source.height = h;
       const s = source.getContext('2d', { willReadFrequently: true });
       if (!s || !w || !h) return;
 
-      const style = getComputedStyle(word);
-      const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const font = `${style.fontWeight} ${parseFloat(style.fontSize) / scale}px ${style.fontFamily}`;
+      const spacing = `${(parseFloat(style.letterSpacing) || 0) / scale}px`;
       const text = word.dataset.word ?? '';
       s.font = font;
-      s.letterSpacing = style.letterSpacing;
+      s.letterSpacing = spacing;
       const m = s.measureText(text);
       const baseline = (h + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
       // The line box is tighter than the glyphs: grow the drawing so the tail
@@ -91,7 +103,7 @@
       const tall = Math.max(h, Math.ceil(baseline + m.actualBoundingBoxDescent) + 2);
       source.height = tall;
       s.font = font;
-      s.letterSpacing = style.letterSpacing;
+      s.letterSpacing = spacing;
       const theme = getComputedStyle(document.documentElement);
       const name = text.slice(0, -1);
       // Solid mix, not transparency: see-through dots look muddy.
@@ -102,19 +114,24 @@
 
       width = w + PAD * 2;
       height = tall + PAD * 2;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Design pixels to device pixels: phones get their 3x back, since the
+      // canvas is small there.
+      dpr = Math.min(window.devicePixelRatio || 1, 3) * scale;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       Object.assign(canvas.style, {
-        left: `${-PAD}px`,
-        top: `${-PAD}px`,
-        width: `${width}px`,
-        height: `${height}px`,
+        left: `${-PAD * scale}px`,
+        top: `${-PAD * scale}px`,
+        width: `${width * scale}px`,
+        height: `${height * scale}px`,
       });
 
       cloud.buildFromCanvas(source, w, tall, dpr, {
-        maxCells: Math.round(w / 4),
-        dotRadius: 0.44,
+        // Finer grid on narrow screens: at 4px the letters fall apart.
+        // Fewer, larger dots on phones: scaled down, the desktop grid turns
+        // into a fine mesh. Much coarser than this and the letters break up.
+        maxCells: Math.round(w / (scale < 0.5 ? 6 : 4)),
+        dotRadius: scale < 0.5 ? 0.45 : 0.44,
         pad: PAD,
         repelRadius: Math.min(94, Math.max(32, h * 0.55)),
         forceScale: 0.55 + 0.45 * Math.min(1, h / 140),
@@ -143,8 +160,8 @@
     const move = (e: PointerEvent) => {
       if (still.matches || !cloud.count) return;
       const box = canvas.getBoundingClientRect();
-      const x = e.clientX - box.left;
-      const y = e.clientY - box.top;
+      const x = (e.clientX - box.left) / scale;
+      const y = (e.clientY - box.top) / scale;
       const clamp = (v: number) => Math.max(-45, Math.min(45, v));
       pointer.vx = pointer.over ? clamp(x - pointer.x) : 0;
       pointer.vy = pointer.over ? clamp(y - pointer.y) : 0;

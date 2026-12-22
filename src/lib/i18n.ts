@@ -62,8 +62,7 @@ export const locales = {
     'home.feature.substack.desc':
       'Newsletter no seu e-mail com bastidores, links e novidades selecionadas da discorgento.',
     'home.pullquote':
-      'Comunidade que nasceu no Magento e hoje fala de tecnologia em geral: PHP, JS, e-commerce, IA e o que vier.',
-    'home.pullquote.src': 'discorgento, manifesto',
+      'Aqui ninguém precisa saber tudo. Um pergunta, outro já passou por aquilo, e todo mundo sai sabendo mais.',
     'home.hero.title': 'Tecnologia e e‑commerce, em comunidade.',
     'home.hero.subtitle':
       'Comunidade que nasceu no Magento e hoje fala de tecnologia em geral: PHP, JS, e-commerce, IA e o que vier. Podcast, newsletter e troca de conhecimento todo dia.',
@@ -133,6 +132,9 @@ export const locales = {
     'episode.play': 'assistir o episódio',
     'episode.watchYoutube': 'assistir no YouTube',
     'episode.listenSpotify': 'ouvir no Spotify',
+    'episode.sections': 'seções do episódio',
+    'episode.share': 'compartilhar',
+    'episode.linkCopied': 'link copiado',
     'episode.summary': 'Sobre o episódio',
     'episode.keyPoints': 'Pontos principais',
     'episode.chapters': 'Capítulos',
@@ -153,7 +155,7 @@ export const locales = {
     'podcast.metaTitle': 'Podcast de e-commerce e engenharia',
     'podcast.eyebrow': 'podcast · youtube · spotify',
     'podcast.desc':
-      'Episódios com convidados sobre tecnologia e e-commerce direto do YouTube, com link pra assistir.',
+      'Episódios com convidados sobre Magento, e-commerce e carreira em tecnologia, com vídeo, resumo, capítulos e transcrição.',
     'podcast.search': 'buscar episódio ou convidado',
     'podcast.noResults': 'nenhum episódio encontrado.',
     'podcast.latest': 'últimos episódios',
@@ -161,6 +163,9 @@ export const locales = {
     'podcast.channel': 'abrir canal no youtube',
     'podcast.spotifyChannel': 'abrir playlist no spotify',
     'podcast.spotifyEmbedTitle': 'discorgento no Spotify',
+    'podcast.spotifyLoad': 'carregar player do Spotify',
+    'podcast.spotifyNotice':
+      'Ao carregar, o Spotify grava os próprios cookies no seu navegador.',
     'podcast.empty': '// sem episódios por enquanto',
     'site.title': 'discorgento',
   },
@@ -180,7 +185,7 @@ export const locales = {
       'We want to measure which pages people enjoy most, so we can make the site better, and to load the YouTube player right away on episode pages. Accept or decline, no problem.',
     'consent.accept': 'Accept',
     'consent.reject': 'Decline',
-    'consent.learnMore': 'learn more',
+    'consent.learnMore': 'about privacy',
     'consent.settings': 'Your choices',
     'privacy.eyebrow': 'privacy',
     'privacy.title': 'Your data, plainly',
@@ -227,8 +232,7 @@ export const locales = {
     'home.feature.substack.desc':
       'A newsletter in your inbox with behind-the-scenes notes, links and hand-picked updates from discorgento.',
     'home.pullquote':
-      'A community born in Magento that now talks about tech in general: PHP, JS, e-commerce, AI and whatever comes next.',
-    'home.pullquote.src': 'discorgento, manifesto',
+      'Nobody here needs to know everything. One person asks, another has been through it, and everyone leaves knowing more.',
     'home.hero.title': 'Tech and e‑commerce, as a community.',
     'home.hero.subtitle':
       'A community born in Magento that now talks about tech in general: PHP, JS, e-commerce, AI and whatever comes next. Podcast, newsletter and daily knowledge sharing.',
@@ -298,6 +302,9 @@ export const locales = {
     'episode.play': 'play the episode',
     'episode.watchYoutube': 'watch on YouTube',
     'episode.listenSpotify': 'listen on Spotify',
+    'episode.sections': 'episode sections',
+    'episode.share': 'share',
+    'episode.linkCopied': 'link copied',
     'episode.summary': 'About the episode',
     'episode.keyPoints': 'Key points',
     'episode.chapters': 'Chapters',
@@ -318,7 +325,7 @@ export const locales = {
     'podcast.metaTitle': 'Tech and e-commerce podcast',
     'podcast.eyebrow': 'podcast · youtube · spotify',
     'podcast.desc':
-      'Episodes with guests about tech and e-commerce, straight from YouTube, with a link to watch.',
+      'Guest episodes on Magento, e-commerce and tech careers, with video, summary, chapters and transcript.',
     'podcast.search': 'search episode or guest',
     'podcast.noResults': 'no episodes found.',
     'podcast.latest': 'latest episodes',
@@ -326,6 +333,9 @@ export const locales = {
     'podcast.channel': 'open channel on youtube',
     'podcast.spotifyChannel': 'open playlist on spotify',
     'podcast.spotifyEmbedTitle': 'discorgento on Spotify',
+    'podcast.spotifyLoad': 'load the Spotify player',
+    'podcast.spotifyNotice':
+      'Once loaded, Spotify sets its own cookies in your browser.',
     'podcast.empty': '// no episodes yet',
     'site.title': 'discorgento',
   },
@@ -393,11 +403,10 @@ export const locales = {
     'home.feature.substack.desc':
       'Newsletter en tu correo con bastidores, enlaces y novedades seleccionadas de discorgento.',
     'home.pullquote':
-      'Comunidad que nació en Magento y hoy habla de tecnología en general: PHP, JS, e-commerce, IA y lo que venga.',
-    'home.pullquote.src': 'discorgento, manifiesto',
+      'Aquí nadie necesita saberlo todo. Uno pregunta, otro ya pasó por eso, y todos salen sabiendo más.',
     'home.hero.title': 'Tecnología y e‑commerce, en comunidad.',
     'home.hero.subtitle':
-      'Comunidad que nació en Magento y hoy habla de tecnología en general: PHP, JS, e-commerce, IA y lo que venga. Podcast, newsletter e intercambio de conocimiento todos los días.',
+      'Comunidad nacida en Magento que hoy habla de tecnología en general: PHP, JS, e-commerce, IA y lo que venga. Podcast, newsletter y conocimiento cada día.',
     'home.hero.ctaDiscord': 'Entrar al Discord',
     'home.stats.since': 'desde 2021',
     'home.ouija.eyebrow': 'proyecto de la comunidad',
@@ -463,6 +472,9 @@ export const locales = {
     'episode.play': 'ver el episodio',
     'episode.watchYoutube': 'ver en YouTube',
     'episode.listenSpotify': 'escuchar en Spotify',
+    'episode.sections': 'secciones del episodio',
+    'episode.share': 'compartir',
+    'episode.linkCopied': 'enlace copiado',
     'episode.summary': 'Sobre el episodio',
     'episode.keyPoints': 'Puntos clave',
     'episode.chapters': 'Capítulos',
@@ -483,7 +495,7 @@ export const locales = {
     'podcast.metaTitle': 'Podcast de tecnología y e-commerce',
     'podcast.eyebrow': 'podcast · youtube · spotify',
     'podcast.desc':
-      'Episodios con invitados sobre tecnología y e-commerce, directo de YouTube, con enlace para ver.',
+      'Episodios con invitados sobre Magento, e-commerce y carrera en tecnología, con video, resumen, capítulos y transcripción.',
     'podcast.search': 'buscar episodio o invitado',
     'podcast.noResults': 'no se encontró ningún episodio.',
     'podcast.latest': 'últimos episodios',
@@ -491,6 +503,9 @@ export const locales = {
     'podcast.channel': 'abrir canal en youtube',
     'podcast.spotifyChannel': 'abrir playlist en spotify',
     'podcast.spotifyEmbedTitle': 'discorgento en Spotify',
+    'podcast.spotifyLoad': 'cargar el reproductor de Spotify',
+    'podcast.spotifyNotice':
+      'Al cargarlo, Spotify guarda sus propias cookies en tu navegador.',
     'podcast.empty': '// todavía sin episodios',
     'site.title': 'discorgento',
   },
