@@ -35,7 +35,7 @@
     "@astrojs/check": "^0.9.12",
     "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/sitemap": "^3.7.8",
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@tailwindcss/vite": "^4.3.5",
     "cf": "^1.4.0",
     "sharp": "^0.35.6",
